@@ -13,12 +13,19 @@ window.COURSE_MODULES.push(
         shortLabel: 'M3 • NB & SVM',
         badge: 'MODULE 03 / 06',
         title: 'Mô hình Phân loại Xác suất & Ranh giới (Naive Bayes & SVM)',
-        subtitle: 'Định lý Bayes, Gaussian/Multinomial/Bernoulli NB, Laplace Smoothing, Maximum Margin SVM, Soft-Margin & Kernel Trick.',
-        tags: ['Naive Bayes', 'Laplace Smoothing', 'Hard / Soft-Margin SVM', 'Slack Variable & C', 'RBF / Poly Kernel'],
+        subtitle: 'Lý thuyết quyết định, Minimum Distance & k-NN, Naive Bayes (Gaussian/Multinomial/Bernoulli, m-estimate), Maximum Margin SVM, Kernel Trick & Đánh giá ưu/nhược điểm.',
+        tags: ['Decision Theory & k-NN', 'Naive Bayes', 'Laplace / m-estimate', 'Hard / Soft-Margin SVM', 'RBF / Poly Kernel', 'Ưu/Nhược điểm SVM'],
         theoryHtml: String.raw`
-          <h3>1. Bộ phân loại Naive Bayes & Kỹ thuật Làm trơn Laplace</h3>
+          <h3>1. Lý thuyết Quyết định, Minimum Distance, k-NN &amp; Naive Bayes</h3>
           <p>
-            Dựa trên <strong>Định lý Bayes</strong>, xác suất mẫu đặc trưng $x = [x_1, \dots, x_d]^T$ thuộc lớp $c \in \mathcal{C}$ là $P(y=c \mid x) \propto P(y=c) P(x \mid y=c)$. Để tránh ước lượng phân phối đồng thời chiều cao bất khả thi, Naive Bayes đưa ra <strong>giả định độc lập có điều kiện</strong> giữa các đặc trưng khi biết nhãn lớp:
+            Theo <strong>lý thuyết quyết định (Decision-Theoretic)</strong> với $W$ lớp $\omega_1, \dots, \omega_W$, ta tìm $W$ hàm quyết định $d_1(x), \dots, d_W(x)$ sao cho mẫu $x$ được gán vào $\omega_i$ khi $d_i(x) &gt; d_j(x) \; (\forall j \neq i)$, tạo ra biên quyết định $d_i(x) - d_j(x) = 0$:
+          </p>
+          <ul>
+            <li><strong>Phân lớp Khoảng cách Tối thiểu (Minimum Distance Classifier):</strong> Đại diện mỗi lớp bằng vector trung bình $m_j = \frac{1}{N_j}\sum_{x \in \omega_j} x$. Tối thiểu khoảng cách Euclid $\|x - m_j\|_2$ tương đương cực đại hóa hàm tuyến tính $d_j(x) = x^T m_j - \frac{1}{2}m_j^T m_j$; biên phân cách giữa hai lớp là mặt phẳng trung trực của đoạn $m_i m_j$.</li>
+            <li><strong>Phân lớp $k$ Láng giềng gần nhất ($k$-NN):</strong> Thuật toán <em>Instance-based (Lazy Learning)</em> không tạo tham số huấn luyện mà tính khoảng cách từ điểm kiểm thử tới toàn bộ tập train và bỏ phiếu theo $k$ điểm gần nhất. Nếu $k$ quá nhỏ ($k=1$), biên quyết định lồi lõm dễ <em>Overfitting</em> theo nhiễu; nếu $k$ quá lớn, biên quá mượt dễ <em>Underfitting</em> (luôn cần chuẩn hóa đặc trưng trước khi tính khoảng cách).</li>
+          </ul>
+          <p>
+            <strong>Bộ phân loại Naive Bayes:</strong> Dựa trên <strong>Định lý Bayes</strong>, xác suất mẫu đặc trưng $x = [x_1, \dots, x_d]^T$ thuộc lớp $c \in \mathcal{C}$ là $P(y=c \mid x) \propto P(y=c) P(x \mid y=c)$. Để tránh ước lượng phân phối đồng thời chiều cao bất khả thi, Naive Bayes đưa ra <strong>giả định độc lập có điều kiện</strong> giữa các đặc trưng khi biết nhãn lớp:
           </p>
           <div class="math-card bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
             $$\hat{y} = \arg\max_{c \in \mathcal{C}} P(y=c) \prod_{j=1}^d P(x_j \mid y=c) = \arg\max_{c \in \mathcal{C}} \left[\log P(y=c) + \sum_{j=1}^d \log P(x_j \mid y=c)\right]$$
@@ -26,6 +33,7 @@ window.COURSE_MODULES.push(
           <ul>
             <li><strong>Gaussian Naive Bayes (dữ liệu số thực liên tục):</strong> Giả sử $x_i \mid y=c \sim \mathcal{N}(\mu_{c,i}, \sigma_{c,i}^2)$, hàm mật độ xác suất và các ước lượng trung bình, phương sai theo lớp là:
               $$P(x_i \mid y = c) = \frac{1}{\sqrt{2\pi \sigma_{c,i}^2}} \exp\left(-\frac{(x_i - \mu_{c,i})^2}{2\sigma_{c,i}^2}\right), \qquad \hat{\mu}_{c,i} = \frac{1}{N_c}\sum_{y_k = c} x_{k,i}, \quad \hat{\sigma}_{c,i}^2 = \frac{1}{N_c}\sum_{y_k = c}(x_{k,i} - \hat{\mu}_{c,i})^2$$
+              Trong trường hợp tổng quát đa biến chuẩn $d$ chiều với ma trận hiệp phương sai dùng chung $C_i = C$ cho mọi lớp, hàm quyết định Bayes quy về dạng tuyến tính: $d_j(x) = \ln P(\omega_j) + x^T C^{-1} m_j - \frac{1}{2}m_j^T C^{-1} m_j$.
             </li>
             <li><strong>Multinomial Naive Bayes:</strong> Mô hình hóa số lần xuất hiện từ (tần suất từ Bag-of-Words) trong văn bản / lọc Email Spam.</li>
             <li><strong>Bernoulli Naive Bayes:</strong> Mỗi đặc trưng là biến nhị phân $x_j \in \{0, 1\}$ biểu thị từ khóa có mặt hay vắng mặt trong văn bản (tính cả xác suất vắng mặt):
@@ -34,8 +42,11 @@ window.COURSE_MODULES.push(
             <li><strong>Làm trơn Laplace (Additive Smoothing):</strong> Nếu một từ $w_k$ trong email kiểm thử chưa từng xuất hiện ở lớp $c$ lúc huấn luyện ($N_{ck} = 0$), tích xác suất sẽ sập về $0$. Ta cộng thêm hệ số làm trơn $\alpha > 0$ ($\alpha = 1$ là Laplace smoothing, $|V|$ hay $d$ là kích thước từ điển):</li>
           </ul>
           <div class="math-card bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70">
-            $$P(w_k \mid y=c) = \frac{N_{ck} + \alpha}{\sum_{v=1}^{|V|} N_{cv} + \alpha |V|}$$
+            $$P(w_k \mid y=c) = \frac{N_{ck} + \alpha}{\sum_{v=1}^{|V|} N_{cv} + \alpha |V|}, \qquad \text{Tổng quát ($m$-estimate): } P(x_i \mid c) = \frac{n_c + m p}{n + m}$$
           </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Khi chọn xác suất tiên nghiệm đều $p = \frac{1}{|V|}$ và trọng số mẫu ảo $m = |V|$, công thức $m$-estimate thu về đúng Laplace Smoothing ($\alpha = 1$).
+          </p>
 
           <h3>2. Support Vector Machine (SVM): Lề cực đại & Soft-Margin</h3>
           <p>
@@ -72,6 +83,13 @@ window.COURSE_MODULES.push(
             <li><strong>Polynomial Kernel:</strong> $K(x_i, x_j) = (\gamma x_i^T x_j + r)^d$ (biên quyết định đa thức bậc $d$).</li>
             <li><strong>RBF / Gaussian Kernel:</strong> $K(x_i, x_j) = \exp\big(-\gamma \|x_i - x_j\|_2^2\big)$ (phổ biến nhất cho dữ liệu phi tuyến phức tạp; $\gamma$ lớn tạo biên bao chặt quanh từng điểm, $\gamma$ nhỏ tạo biên trơn rộng).</li>
           </ul>
+          <div class="my-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-surface-900/70">
+            <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">Đánh giá Ưu điểm &amp; Nhược điểm của SVM</h4>
+            <ul class="!mb-0 text-sm space-y-1">
+              <li><strong>Ưu điểm:</strong> Hoạt động rất hiệu quả trong không gian số chiều lớn (kể cả khi $d &gt; N$); tiết kiệm bộ nhớ khi suy luận vì chỉ lưu các <em>Support Vectors</em>; bài toán tối ưu lồi đảm bảo nghiệm toàn cục duy nhất; xử lý mạnh dữ liệu phi tuyến qua <em>Kernel Trick</em>.</li>
+              <li><strong>Nhược điểm:</strong> Tốn thời gian và bộ nhớ khi số mẫu lớn ($O(N^2 \div N^3)$); rất nhạy với thang đo đặc trưng (bắt buộc chuẩn hóa) và cặp siêu tham số $(C, \gamma)$; không trực tiếp xuất xác suất hậu nghiệm mà cần hiệu chỉnh thêm (như Platt Scaling).</li>
+            </ul>
+          </div>
           <div class="my-5 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-surface-900/70">
             <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Các dạng bài tập &amp; Cách ra đề thường gặp</h4>
             <ul class="!mb-0 text-sm space-y-1">
@@ -239,6 +257,17 @@ print("Kết luận phân loại:", "Lớp 0" if p0 > p1 else "Lớp 1")`
             ],
             answer: 2,
             explain: 'Theo điều kiện bù KKT, chỉ những điểm nằm ngay trên lề hoặc vi phạm lề mới có nhân tử đối ngẫu α_i > 0. Dịch chuyển các điểm ở xa ngoài lề không làm đổi siêu phẳng.'
+          },
+          {
+            q: 'Trong thuật toán k-Nearest Neighbors (k-NN), điều gì xảy ra khi chọn k quá nhỏ (ví dụ k = 1) trên tập dữ liệu có nhiễu?',
+            options: [
+              'Biên quyết định trở nên rất mượt và mô hình bị Underfitting (High Bias)',
+              'Biên quyết định uốn lượn phức tạp theo các điểm nhiễu đơn lẻ, gây Overfitting (High Variance)',
+              'Thuật toán tự chuyển thành Naive Bayes',
+              'Thời gian huấn luyện tăng lên theo cấp số mũ'
+            ],
+            answer: 1,
+            explain: 'Với k rất nhỏ (k = 1), mỗi điểm nhiễu tạo thành một vùng đảo nhỏ xung quanh nó làm ranh giới phân loại quá phức tạp (High Variance / Overfitting). Tăng k giúp làm mượt biên nhưng k quá lớn sẽ gây Underfitting.'
           }
         ],
         labs: [

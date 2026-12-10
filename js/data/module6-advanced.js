@@ -48,8 +48,48 @@ window.COURSE_MODULES.push(
           </div>
           <ul>
             <li><strong>High Bias — Underfitting (Chưa khớp):</strong> Mô hình quá đơn giản (ví dụ dùng đường thẳng bậc $1$ khớp hàm hình sin), dẫn đến cả <em>Train Error và Validation Error đều cao</em>. Khắc phục: tăng độ phức tạp mô hình, bổ sung đặc trưng phi tuyến, giảm hệ số điều chuẩn $\lambda$.</li>
-            <li><strong>High Variance — Overfitting (Quá khớp):</strong> Mô hình quá phức tạp (đa thức bậc quá cao, mạng sâu không điều chuẩn trên ít dữ liệu), học thuộc lòng cả nhiễu nên <em>Train Error cực thấp nhưng Validation Error vọt rất cao</em>. Khắc phục: thu thập thêm dữ liệu, Regularization ($L_1, L_2$, Dropout), Early Stopping, dùng $K$-Fold Cross-Validation để chọn siêu tham số tại điểm cân bằng tối ưu.</li>
+            <li><strong>High Variance — Overfitting (Quá khớp):</strong> Mô hình quá phức tạp (đa thức bậc quá cao, mạng sâu không điều chuẩn trên ít dữ liệu), học thuộc lòng cả nhiễu nên <em>Train Error cực thấp nhưng Validation Error vọt rất cao</em>.</li>
+            <li><strong>Đọc Đường cong Học (Learning Curves theo kích thước tập huấn luyện $N$):</strong> Giúp quyết định có nên thu thập thêm dữ liệu hay không:
+              <ul>
+                <li>Nếu cả <em>Train Error</em> và <em>Val Error</em> hội tụ sát nhau ở mức lỗi cao (<strong>High Bias</strong>) $\Rightarrow$ thêm dữ liệu ít tác dụng, cần tăng độ phức tạp mô hình hoặc thêm đặc trưng.</li>
+                <li>Nếu khoảng cách <em>Train–Val Error</em> lớn và đường Val Error còn đang dốc xuống khi $N$ tăng (<strong>High Variance</strong>) $\Rightarrow$ thu thập thêm dữ liệu hoặc tăng cường dữ liệu sẽ cải thiện rõ rệt.</li>
+              </ul>
+            </li>
           </ul>
+          <div class="overflow-x-auto my-3">
+            <table>
+              <thead>
+                <tr><th>Nguyên nhân gốc gây Quá khớp</th><th>Dấu hiệu nhận biết</th><th>Kỹ thuật khắc phục &amp; Đánh đổi</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Tập dữ liệu nhỏ / thiếu đa dạng</strong></td>
+                  <td>Khoảng cách Train–Val lớn, Learning curve Val còn dốc xuống.</td>
+                  <td>Thu thập thêm mẫu, <strong>Data Augmentation</strong>, hoặc dùng <strong>Transfer Learning</strong> (đóng băng backbone).</td>
+                </tr>
+                <tr>
+                  <td><strong>Quá nhiều đặc trưng nhiễu ($d$ lớn)</strong></td>
+                  <td>Trọng số $\|w\|_2$ phình to, một số biến chỉ khớp nhiễu ngẫu nhiên.</td>
+                  <td><strong>Lasso ($L_1$)</strong> loại bỏ biến thừa; <strong>Ridge ($L_2$)</strong> co đều trọng số; giảm chiều (<strong>PCA / SVD</strong>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Mô hình quá sâu / quá phức tạp</strong></td>
+                  <td>Đa thức bậc cao uốn lượn; NN ghi nhớ cả nhãn nhiễu trên Train.</td>
+                  <td>Đơn giản hóa kiến trúc, thêm <strong>Dropout / BatchNorm</strong>, hạ $C$ hoặc $\gamma$ trong SVM, dùng <strong>$K$-Fold CV</strong> chọn độ phức tạp.</td>
+                </tr>
+                <tr>
+                  <td><strong>Huấn luyện quá nhiều Epoch</strong></td>
+                  <td>Train Error giảm đều nhưng Val Error đảo chiều tăng sau mốc Epoch tối ưu.</td>
+                  <td><strong>Early Stopping</strong> dừng tại điểm Val Error nhỏ nhất (lưu checkpoint tốt nhất).</td>
+                </tr>
+                <tr>
+                  <td><strong>Mất cân bằng lớp &amp; Nhiễu nhãn</strong></td>
+                  <td>Accuracy cao giả tạo nhưng Recall lớp thiểu số kém; nhạy sai số ngoại lai.</td>
+                  <td>Gán trọng số lớp <code>class_weight='balanced'</code>, chỉnh ngưỡng $\tau$ theo F1 / PR-AUC, kiểm tra làm sạch nhãn.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div class="interactive-lab-mount my-6" data-interactive-lab="module-6"></div>
 
           <h3>3. Hệ thống Gợi ý (Recommender Systems)</h3>
@@ -534,9 +574,10 @@ plt.tight_layout()
 plt.show()`
           },
           {
-            title: 'Lab 6.3: Confusion Matrix, F1-Score & Đường cong ROC / AUC',
+            title: 'Lab 6.3: Đánh giá Bài toán Mất cân bằng (Confusion Matrix, F1 & ROC/AUC)',
             code: String.raw`# ==============================================================================
-# MODULE 6 - LAB 6.3: ĐÁNH GIÁ PHÂN LOẠI (CONFUSION MATRIX, F1 & ROC / AUC)
+# MODULE 6 - LAB 6.3: ĐÁNH GIÁ PHÂN LOẠI MẤT CÂN BẰNG (SO SÁNH 3 MÔ HÌNH + ROC/AUC)
+# (Mô phỏng bài toán sàng lọc rủi ro y tế với tỷ lệ dương tính thiểu số 20%)
 # ==============================================================================
 import numpy as np
 import matplotlib.pyplot as plt
@@ -545,47 +586,58 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-from sklearn.metrics import confusion_matrix, classification_report, roc_curve, auc
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import (
+    confusion_matrix, classification_report, roc_curve, auc,
+    precision_score, recall_score, f1_score
+)
 
-# 1. Tạo tập dữ liệu phân loại nhị phân mất cân bằng (25% lớp dương, 75% lớp âm)
+# 1. Tạo tập dữ liệu phân loại nhị phân mất cân bằng (80% Âm tính, 20% Dương tính)
 X, y = make_classification(
-    n_samples=600, n_features=12, n_informative=6, n_redundant=3,
-    weights=[0.75, 0.25], flip_y=0.06, random_state=42
+    n_samples=750, n_features=12, n_informative=6, n_redundant=3,
+    weights=[0.80, 0.20], flip_y=0.05, random_state=42
 )
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)
 
+# Chuẩn hóa đặc trưng (chỉ fit trên Train để tránh Data Leakage)
 scaler = StandardScaler()
 X_train_sc = scaler.fit_transform(X_train)
 X_test_sc = scaler.transform(X_test)
 
-# 2. So sánh Logistic Regression vs SVM RBF (probability=True)
-clf_lr  = LogisticRegression(random_state=42).fit(X_train_sc, y_train)
-clf_svm = SVC(kernel='rbf', C=2.0, probability=True, random_state=42).fit(X_train_sc, y_train)
+# 2. Huấn luyện & So sánh 3 mô hình (kích hoạt class_weight='balanced' cho mô hình tuyến tính/SVM)
+models = {
+    'Logistic Reg (balanced)': LogisticRegression(class_weight='balanced', random_state=42),
+    'RBF SVM (balanced)':      SVC(kernel='rbf', C=2.0, class_weight='balanced', probability=True, random_state=42),
+    'MLP (32, 16) EarlyStop':  MLPClassifier(hidden_layer_sizes=(32, 16), alpha=0.05, early_stopping=True, max_iter=200, random_state=42)
+}
 
-y_pred_svm = clf_svm.predict(X_test_sc)
-cm = confusion_matrix(y_test, y_pred_svm)
+print("=== SO SÁNH 3 MÔ HÌNH TRÊN TẬP DỮ LIỆU MẤT CÂN BẰNG (20% LỚP DƯƠNG) ===")
+roc_results = {}
+cms = {}
+for name, clf in models.items():
+    clf.fit(X_train_sc, y_train)
+    y_pred = clf.predict(X_test_sc)
+    y_prob = clf.predict_proba(X_test_sc)[:, 1]
+    fpr, tpr, _ = roc_curve(y_test, y_prob)
+    roc_auc = auc(fpr, tpr)
+    prec = precision_score(y_test, y_pred)
+    rec = recall_score(y_test, y_pred)
+    f1 = f1_score(y_test, y_pred)
+    roc_results[name] = (fpr, tpr, roc_auc)
+    cms[name] = confusion_matrix(y_test, y_pred)
+    print(f"{name:24s} | Precision={prec:.3f} | Recall={rec:.3f} | F1={f1:.3f} | ROC-AUC={roc_auc:.4f}")
 
-print("=== BÁO CÁO PHÂN LOẠI TRÊN TẬP TEST (RBF SVM) ===")
-print(classification_report(y_test, y_pred_svm, target_names=['Âm tính (0)', 'Dương tính (1)']))
+print("\n=== BÁO CÁO CHI TIẾT MÔ HÌNH RBF SVM (BALANCED) ===")
+print(classification_report(y_test, models['RBF SVM (balanced)'].predict(X_test_sc),
+                            target_names=['Âm tính (0)', 'Dương tính (1)']))
 
-# 3. Vẽ Confusion Matrix Heatmap & Đường cong ROC / AUC
-prob_lr  = clf_lr.predict_proba(X_test_sc)[:, 1]
-prob_svm = clf_svm.predict_proba(X_test_sc)[:, 1]
+# 3. Vẽ Confusion Matrix Heatmap (RBF SVM) & Đường cong ROC / AUC của 3 mô hình
+fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.4))
 
-fpr_lr,  tpr_lr,  _ = roc_curve(y_test, prob_lr)
-fpr_svm, tpr_svm, _ = roc_curve(y_test, prob_svm)
-auc_lr  = auc(fpr_lr, tpr_lr)
-auc_svm = auc(fpr_svm, tpr_svm)
-
-print(f"ROC AUC Score -> Logistic Regression: {auc_lr:.4f} | RBF SVM: {auc_svm:.4f}")
-
-fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.3))
-
-# Heatmap Confusion Matrix
-im = axes[0].imshow(cm, cmap='Blues')
-axes[0].set_title('Confusion Matrix (RBF SVM)')
-axes[0].set_xticks([0, 1])
-axes[0].set_yticks([0, 1])
+cm = cms['RBF SVM (balanced)']
+axes[0].imshow(cm, cmap='Blues')
+axes[0].set_title('Confusion Matrix — RBF SVM (balanced)')
+axes[0].set_xticks([0, 1]); axes[0].set_yticks([0, 1])
 axes[0].set_xticklabels(['Đoán Âm (0)', 'Đoán Dương (1)'])
 axes[0].set_yticklabels(['Thực Âm (0)', 'Thực Dương (1)'])
 labels_cm = [['TN', 'FP'], ['FN', 'TP']]
@@ -594,14 +646,14 @@ for i in range(2):
         axes[0].text(j, i, f"{labels_cm[i][j]}\n{cm[i, j]}", ha='center', va='center',
                      color='white' if cm[i, j] > cm.max()/2 else '#0f172a', fontsize=11, fontweight='bold')
 
-# ROC Curve
-axes[1].plot(fpr_svm, tpr_svm, color='#10b981', linewidth=2.4, label=f'RBF SVM (AUC = {auc_svm:.3f})')
-axes[1].plot(fpr_lr, tpr_lr, color='#4f46e5', linewidth=2.0, label=f'Logistic Reg (AUC = {auc_lr:.3f})')
-axes[1].plot([0, 1], [0, 1], '--', color='#64748b', linewidth=1.4, label='Ngẫu nhiên (AUC = 0.500)')
-axes[1].set_title('Đường cong ROC & Diện tích AUC')
+palette = {'Logistic Reg (balanced)': '#4f46e5', 'RBF SVM (balanced)': '#10b981', 'MLP (32, 16) EarlyStop': '#f59e0b'}
+for name, (fpr, tpr, roc_auc) in roc_results.items():
+    axes[1].plot(fpr, tpr, color=palette[name], linewidth=2.2, label=f'{name} (AUC = {roc_auc:.3f})')
+axes[1].plot([0, 1], [0, 1], '--', color='#64748b', linewidth=1.3, label='Ngẫu nhiên (AUC = 0.500)')
+axes[1].set_title('So sánh Đường cong ROC & Diện tích AUC')
 axes[1].set_xlabel('False Positive Rate (FPR)')
 axes[1].set_ylabel('True Positive Rate (Recall / TPR)')
-axes[1].legend(loc='lower right', fontsize=8.5)
+axes[1].legend(loc='lower right', fontsize=8)
 axes[1].grid(alpha=0.3)
 
 plt.tight_layout()

@@ -36,6 +36,12 @@ window.COURSE_MODULES.push(
                 </li>
               </ul>
             </li>
+            <li><strong>Ưu điểm &amp; 4 Hạn chế của K-Means:</strong>
+              <ul>
+                <li><em>Ưu điểm:</em> Đơn giản, dễ cài đặt và chạy rất nhanh với dữ liệu lớn ($O(NKd)$ mỗi vòng lặp).</li>
+                <li><em>Hạn chế:</em> (1) Nhạy với khởi tạo tâm cụm và nhiễu ngoại lai (Outliers); (2) Phải chỉ định trước số cụm $K$; (3) Giả định cụm hình cầu đẳng hướng cùng quy mô nên thất bại khi các cụm có kích thước chênh lệch, chồng lấn hoặc dạng elip xoay nghiêng; (4) Gán cụm cứng ($r_{ik} \in \{0,1\}$) không phản ánh độ bất định xác suất — dẫn tới mô hình mềm GMM dưới đây.</li>
+              </ul>
+            </li>
             <li><strong>Gaussian Mixture Model (GMM) &amp; Thuật toán EM:</strong> Mô hình hóa mật độ dữ liệu như tổ hợp $K$ phân phối chuẩn đa chiều:
               $$P(x) = \sum_{k=1}^K \pi_k \mathcal{N}(x \mid \mu_k, \Sigma_k), \qquad \mathcal{N}(x \mid \mu_k, \Sigma_k) = \frac{1}{(2\pi)^{d/2}|\Sigma_k|^{1/2}} \exp\left(-\frac{1}{2}(x-\mu_k)^T \Sigma_k^{-1}(x-\mu_k)\right)$$
               Tối ưu hàm Log-Likelihood $\ln P(X \mid \pi, \mu, \Sigma) = \sum_{i=1}^N \ln \left(\sum_{k=1}^K \pi_k \mathcal{N}(x_i \mid \mu_k, \Sigma_k)\right)$ bằng <strong>Expectation-Maximization (EM)</strong>:

@@ -13,20 +13,81 @@ window.COURSE_MODULES.push(
         shortLabel: 'M1 • Toán ML',
         badge: 'MODULE 01 / 06',
         title: 'Tổng quan & Cơ sở Toán học Machine Learning',
-        subtitle: 'Hệ sinh thái AI–ML–DL, các nhánh học máy, Đại số tuyến tính, Giải tích ma trận, Xác suất & Tối ưu hóa Gradient Descent.',
-        tags: ['AI / ML / DL', 'Linear Algebra & SVD', 'Gradient & Hessian', 'MLE / MAP', 'Gradient Descent'],
+        subtitle: 'Hệ sinh thái AI–ML–DL, các hệ thống & quy trình xây dựng ứng dụng ML (T, P, E), Đại số tuyến tính, Giải tích ma trận, Xác suất & Gradient Descent.',
+        tags: ['Hệ thống & Quy trình ML (T, P, E)', 'AI / ML / DL', 'Linear Algebra & SVD', 'Gradient & Hessian', 'MLE / MAP', 'Gradient Descent'],
         theoryHtml: String.raw`
-          <h3>1. Mối quan hệ AI – ML – DL & Các phương pháp Học máy</h3>
+          <h3>1. Mối quan hệ AI – ML – DL &amp; Các hệ thống Học máy</h3>
           <p>
-            <strong>Trí tuệ nhân tạo (Artificial Intelligence - AI)</strong> là lĩnh vực rộng nhất nhằm xây dựng các hệ thống có khả năng suy luận và hành động thông minh. <strong>Máy học (Machine Learning - ML)</strong> là tập con cốt lõi của AI, nơi máy tính tự động học quy luật $f: \mathcal{X} \to \mathcal{Y}$ từ dữ liệu $\mathcal{D}$ thay vì lập trình luật cứng. <strong>Học sâu (Deep Learning - DL)</strong> là nhánh hiện đại của ML sử dụng mạng nơ-ron nhiều tầng ẩn để tự động trích xuất đặc trưng phân cấp từ dữ liệu thô (ảnh, âm thanh, văn bản).
+            <strong>Trí tuệ nhân tạo (AI)</strong> là lĩnh vực rộng nhất nhằm xây dựng hệ thống hành động thông minh; <strong>Máy học (Machine Learning - ML)</strong> là tập con của AI giúp máy tính tự học quy luật $f: \mathcal{X} \to \mathcal{Y}$ từ dữ liệu $\mathcal{D}$ mà không cần lập trình luật cứng; <strong>Học sâu (Deep Learning - DL)</strong> là nhánh của ML sử dụng mạng nơ-ron nhiều tầng ẩn để trích xuất đặc trưng phân cấp ($\text{DL} \subset \text{ML} \subset \text{AI}$).
           </p>
-          <ul>
-            <li><strong>Học có giám sát (Supervised Learning):</strong> Huấn luyện từ tập dữ liệu có nhãn $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^N$. Gồm <em>Hồi quy (Regression)</em> khi $y_i \in \mathbb{R}$ (dự đoán giá nhà, nhiệt độ) và <em>Phân loại (Classification)</em> khi $y_i \in \{1, \dots, C\}$ (lọc spam, nhận dạng chữ số).</li>
-            <li><strong>Học không giám sát (Unsupervised Learning):</strong> Chỉ có dữ liệu đầu vào $\{x_i\}_{i=1}^N$ không nhãn, hướng tới khám phá cấu trúc ẩn như <em>Phân cụm (Clustering: K-Means, GMM)</em> và <em>Giảm chiều dữ liệu (PCA, SVD)</em>.</li>
-            <li><strong>Học củng cố (Reinforcement Learning - RL):</strong> Tác tử (Agent) tương tác tuần tự với môi trường qua trạng thái $s_t$, chọn hành động $a_t \sim \pi(a \mid s_t)$ và nhận phần thưởng $r_t$ nhằm cực đại hóa tổng phần thưởng chiết khấu kỳ vọng $\mathbb{E}\left[\sum_{t=0}^{\infty} \gamma^t r_t\right]$ với $\gamma \in (0, 1)$.</li>
-          </ul>
+          <div class="math-card bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <p class="!mb-1 text-sm"><strong>Định nghĩa trang trọng (Tom Mitchell, 1997):</strong> Một chương trình máy tính học từ <em>kinh nghiệm $E$</em> đối với lớp <em>nhiệm vụ $T$</em> và <em>thước đo hiệu năng $P$</em>, nếu hiệu năng ở $T$ đo bởi $P$ cải thiện theo kinh nghiệm $E$.</p>
+            <p class="!mb-0 text-xs text-slate-600 dark:text-slate-300"><em>Ví dụ lọc Email Spam:</em> $T$ = phân loại email là Spam/Ham; $E$ = tập các email người dùng đã gắn nhãn Spam/Ham; $P$ = tỷ lệ email được phân loại đúng (hoặc Precision/F1).</p>
+          </div>
+          <p>Các hệ thống học máy được phân loại và so sánh theo ba trục kỹ thuật chính:</p>
+          <div class="overflow-x-auto my-3">
+            <table>
+              <thead>
+                <tr><th>Trục phân loại</th><th>Hệ thống / Nhánh ML</th><th>Đặc trưng &amp; Dữ liệu</th><th>Ưu / Nhược &amp; Ứng dụng điển hình</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td rowspan="4"><strong>Theo tín hiệu giám sát</strong></td>
+                  <td><strong>Học có giám sát</strong><br/>(Supervised)</td>
+                  <td>Dữ liệu có nhãn $\mathcal{D} = \{(x_i, y_i)\}_{i=1}^N$: <em>Hồi quy</em> ($y \in \mathbb{R}$) và <em>Phân loại</em> ($y \in \{1,\dots,C\}$).</td>
+                  <td>Độ chính xác cao, dễ đánh giá; tốn chi phí gán nhãn. VD: Dự đoán giá nhà, lọc spam, chẩn đoán bệnh.</td>
+                </tr>
+                <tr>
+                  <td><strong>Học không giám sát</strong><br/>(Unsupervised)</td>
+                  <td>Chỉ có đầu vào $\{x_i\}_{i=1}^N$ không nhãn; tự tìm cấu trúc ẩn trong dữ liệu.</td>
+                  <td>Không cần nhãn, khám phá dữ liệu tốt; khó định lượng chuẩn xác. VD: Phân cụm (K-Means, GMM), giảm chiều (PCA, SVD).</td>
+                </tr>
+                <tr>
+                  <td><strong>Bán giám sát &amp; Tự giám sát</strong><br/>(Semi / Self-supervised)</td>
+                  <td>Kết hợp ít dữ liệu có nhãn với lượng lớn dữ liệu chưa gán nhãn (hoặc tạo nhãn giả từ cấu trúc dữ liệu).</td>
+                  <td>Giảm mạnh chi phí gán nhãn thủ công; tận dụng kho dữ liệu thô khổng lồ (tiền huấn luyện ảnh/văn bản).</td>
+                </tr>
+                <tr>
+                  <td><strong>Học củng cố &amp; Gợi ý</strong><br/>(RL &amp; RecSys)</td>
+                  <td>RL: Agent tương tác môi trường qua trạng thái $s_t$, hành động $a_t \sim \pi(a\mid s_t)$, tối đa tổng thưởng $\mathbb{E}[\sum_{t=0}^\infty \gamma^t r_t]$.</td>
+                  <td>Học chính sách tuần tự dài hạn; khó ổn định khi huấn luyện. VD: Game, robot, điều khiển; RecSys gợi ý sản phẩm.</td>
+                </tr>
+                <tr>
+                  <td><strong>Theo cách cập nhật</strong></td>
+                  <td><strong>Batch (Offline) vs. Online Learning</strong></td>
+                  <td>Batch học một lần trên toàn bộ tập dữ liệu tĩnh; Online học tăng dần từng mẫu hoặc mini-batch theo luồng thời gian.</td>
+                  <td>Batch ổn định, dễ kiểm soát; Online thích ứng nhanh với dữ liệu mới/lớn (out-of-core) nhưng dễ suy giảm nếu luồng dữ liệu nhiễu.</td>
+                </tr>
+                <tr>
+                  <td><strong>Theo cách tổng quát hóa</strong></td>
+                  <td><strong>Instance-based vs. Model-based</strong></td>
+                  <td>Instance-based ghi nhớ mẫu huấn luyện rồi so khớp độ tương đồng lúc suy luận ($k$-NN); Model-based học bộ tham số $\theta$ tóm lược quy luật.</td>
+                  <td>Instance-based linh hoạt, không cần huấn luyện nặng nhưng chậm khi $N$ lớn; Model-based suy luận cực nhanh (Linear/Logistic, SVM, NN).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-          <h3>2. Đại số Tuyến tính: Chuẩn Vector, SVD &amp; Nền tảng PCA</h3>
+          <h3>2. Các thành phần chính &amp; Quy trình xây dựng ứng dụng ML</h3>
+          <p>Một hệ thống học máy hoàn chỉnh được cấu thành từ <strong>5 thành phần cốt lõi</strong> phối hợp chặt chẽ:</p>
+          <ul>
+            <li><strong>Dữ liệu &amp; Đặc trưng (Data &amp; Features):</strong> Tập dữ liệu đại diện cho kinh nghiệm $E$, quyết định giới hạn trần hiệu năng mô hình (<em>Garbage in, garbage out</em>).</li>
+            <li><strong>Không gian giả thuyết / Mô hình (Model $f_\theta$):</strong> Cấu trúc toán học ánh xạ đầu vào sang dự đoán (tuyến tính, hạt nhân, mạng nơ-ron).</li>
+            <li><strong>Hàm mất mát (Loss / Objective $\mathcal{L}$):</strong> Định lượng sai lệch giữa dự đoán $\hat{y}$ và nhãn thực $y$ kèm thành phần điều chuẩn chống quá khớp.</li>
+            <li><strong>Bộ tối ưu (Optimizer):</strong> Thuật toán tìm tham số $\theta^*$ cực tiểu hóa $\mathcal{L}$ (Normal Equation, Gradient Descent, IRLS, Adam).</li>
+            <li><strong>Hệ thống đánh giá (Evaluation):</strong> Thước đo hiệu năng $P$ độc lập trên tập kiểm định/kiểm thử (RMSE, $R^2$, F1, ROC–AUC).</li>
+          </ul>
+          <p><strong>Quy trình End-to-End 6 bước xây dựng ứng dụng ML:</strong></p>
+          <ol class="list-decimal pl-5 mb-4 space-y-1">
+            <li><strong>Xác định bài toán $(T, P, E)$ &amp; Baseline:</strong> Chọn đúng dạng bài toán (Hồi quy/Phân loại/Phân cụm), thước đo mục tiêu duy nhất $P$ và ngưỡng tham chiếu (human-level hoặc baseline đơn giản).</li>
+            <li><strong>Thu thập &amp; Khám phá dữ liệu (EDA):</strong> Kiểm tra phân phối, tương quan và phòng tránh 4 lỗi dữ liệu phổ biến: <em>thiếu dữ liệu</em>, <em>mất cân bằng lớp</em>, <em>nhãn nhiễu</em> và <em>lệch phân phối giữa Train và Test</em>.</li>
+            <li><strong>Tiền xử lý &amp; Chia tập dữ liệu:</strong> Tách riêng Train / Validation / Test; xử lý khuyết, chuẩn hóa đặc trưng (Feature Scaling). <em>Nguyên tắc vàng:</em> chỉ <code>fit</code> bộ chuẩn hóa trên tập Train rồi mới <code>transform</code> trên Val/Test để tránh rò rỉ dữ liệu (<em>Data Leakage</em>).</li>
+            <li><strong>Chọn &amp; Huấn luyện mô hình (Start Simple):</strong> Bắt đầu từ mô hình đơn giản, dễ giải thích làm mốc chuẩn rồi mới tăng dần độ phức tạp.</li>
+            <li><strong>Đánh giá, Chẩn đoán &amp; Tinh chỉnh:</strong> Phân tích lỗi, cân bằng Bias–Variance và tinh chỉnh siêu tham số qua Validation / $K$-Fold Cross-Validation.</li>
+            <li><strong>Triển khai &amp; Giám sát (Deploy &amp; Monitor):</strong> Đóng gói pipeline tiền xử lý + mô hình, theo dõi độ trễ và hiện tượng trôi dữ liệu (Data Drift) để tái huấn luyện định kỳ.</li>
+          </ol>
+
+          <h3>3. Đại số Tuyến tính: Chuẩn Vector, SVD &amp; Nền tảng PCA</h3>
           <p>Mỗi mẫu dữ liệu gồm $d$ đặc trưng được biểu diễn bởi vector cột $x \in \mathbb{R}^d$; toàn bộ $N$ mẫu tạo thành ma trận dữ liệu $X \in \mathbb{R}^{N \times d}$.</p>
           <div class="math-card bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
             $$\|w\|_1 = \sum_{i=1}^d |w_i|, \qquad \|w\|_2 = \sqrt{\sum_{i=1}^d w_i^2}, \qquad \|w\|_\infty = \max_{1 \le i \le d} |w_i|, \qquad \|x\|_p = \left(\sum_{j=1}^d |x_j|^p\right)^{1/p}$$
@@ -43,7 +104,7 @@ window.COURSE_MODULES.push(
             <strong>Liên hệ trực tiếp với PCA:</strong> Khi dữ liệu đã chuẩn hóa tâm $\tilde{X} = X - \mathbf{1}\mu^T = U \Sigma V^T$, ma trận hiệp phương sai thực nghiệm là $S = \frac{1}{N}\tilde{X}^T \tilde{X} = V \left(\frac{\Sigma^T \Sigma}{N}\right) V^T$. Như vậy các cột của $V$ (vector kỳ dị phải) chính là các <em>thành phần chính (Principal Components)</em>!
           </p>
 
-          <h3>3. Giải tích Ma trận: Gradient, Hessian & Quy tắc Chain Rule</h3>
+          <h3>4. Giải tích Ma trận: Gradient, Hessian & Quy tắc Chain Rule</h3>
           <ul>
             <li><strong>Vector đạo hàm riêng (Gradient):</strong> $\nabla_w f(w) = \left[\frac{\partial f}{\partial w_1}, \dots, \frac{\partial f}{\partial w_d}\right]^T \in \mathbb{R}^d$ luôn chỉ hướng <em>tăng nhanh nhất</em> của hàm $f$ tại điểm $w$. Các hằng đẳng thức giải tích vector quan trọng:
               $$\nabla_w (a^T w) = a, \qquad \nabla_w (w^T A w) = (A + A^T)w, \qquad \nabla_w \|Xw - y\|_2^2 = 2 X^T (Xw - y)$$
@@ -57,7 +118,7 @@ window.COURSE_MODULES.push(
             <li><strong>Quy tắc dây chuyền (Chain Rule):</strong> Nếu $\mathcal{L} = g(z)$ và $z = h(w)$ thì $\frac{\partial \mathcal{L}}{\partial w} = \left(\frac{\partial z}{\partial w}\right)^T \frac{\partial \mathcal{L}}{\partial z}$. Đây là trụ cột toán học của thuật toán <em>Backpropagation</em> trong mạng nơ-ron sâu.</li>
           </ul>
 
-          <h3>4. Xác suất Thống kê & Tối ưu hóa Gradient Descent</h3>
+          <h3>5. Xác suất Thống kê & Tối ưu hóa Gradient Descent</h3>
           <p>
             Trong góc nhìn xác suất, huấn luyện mô hình tương đương tìm bộ tham số $\theta$ giải bài toán <strong>Ước lượng hợp lý cực đại (MLE)</strong> hoặc <strong>Hậu nghiệm cực đại (MAP)</strong>:
           </p>
@@ -237,6 +298,17 @@ for name, (x, y) in [("P1", (1.0, 2.0)), ("P2", (-1.0, 2.0))]:
             ],
             answer: 1,
             explain: 'Vì X_tilde^T X_tilde = V Σ^2 V^T nên các cột của V chính là hệ vector riêng trực chuẩn của ma trận hiệp phương sai mẫu, tức các trục Principal Components.'
+          },
+          {
+            q: 'Theo định nghĩa của Tom Mitchell (T, P, E), nếu bộ lọc Email học từ các email bạn gắn nhãn Spam/Ham để tăng tỷ lệ phân loại đúng, đâu là Nhiệm vụ T và Kinh nghiệm E?',
+            options: [
+              'T là việc bạn nhấn nút đánh dấu Spam; E là tỷ lệ phần trăm email phân loại đúng',
+              'T là phân loại email là Spam hay Ham; E là dữ liệu lịch sử bạn gắn nhãn Spam/Ham',
+              'T là bộ tối ưu Gradient Descent; E là cấu trúc mạng nơ-ron',
+              'T là số lượng email trong hộp thư; E là tốc độ học α'
+            ],
+            answer: 1,
+            explain: 'Nhiệm vụ T là hành động phân loại email (Spam/Ham), kinh nghiệm E là dữ liệu người dùng gắn nhãn trước đó, còn thước đo hiệu năng P là tỷ lệ phân loại đúng.'
           }
         ],
         labs: [

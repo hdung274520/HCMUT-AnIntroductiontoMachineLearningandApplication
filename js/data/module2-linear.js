@@ -13,8 +13,8 @@ window.COURSE_MODULES.push(
         shortLabel: 'M2 • Tuyến tính',
         badge: 'MODULE 02 / 06',
         title: 'Mô hình Tuyến tính (Linear, Logistic & Softmax)',
-        subtitle: 'Linear Regression (MSE, Normal Equation, Lasso L1 & Ridge L2), Logistic Regression (Sigmoid, BCE, IRLS) & Softmax đa lớp.',
-        tags: ['Linear Regression', 'Lasso L1 / Ridge L2', 'Logistic & Sigmoid', 'Newton-Raphson IRLS', 'Softmax'],
+        subtitle: 'Linear Regression (Normal Equation, Feature Scaling, Ridge L2 & Lasso L1), Logistic Regression (Sigmoid, BCE, IRLS), Softmax & Tiêu chí lựa chọn mô hình.',
+        tags: ['Linear Regression', 'Feature Scaling', 'Lasso L1 / Ridge L2', 'Logistic & Sigmoid', 'Softmax', 'Lựa chọn Mô hình'],
         theoryHtml: String.raw`
           <h3>1. Hồi quy Tuyến tính (Linear Regression) &amp; Chính quy hóa</h3>
           <p>
@@ -34,6 +34,8 @@ window.COURSE_MODULES.push(
                 <li><strong>Lasso Regression ($L_1$):</strong> $J_{\text{Lasso}}(w) = \frac{1}{2N}\|Xw - y\|_2^2 + \frac{\lambda}{N} \|w_{1:d}\|_1$. Do hình học quả cầu chuẩn $L_1$ có các đỉnh nhọn trên trục tọa độ, Lasso ép nhiều trọng số dư thừa <strong>bằng đúng $0$</strong> (nghiệm thưa — tự động chọn lọc đặc trưng <em>Feature Selection</em>).</li>
               </ul>
             </li>
+            <li><strong>Chuẩn hóa đặc trưng (Feature Scaling) &amp; Chọn tốc độ học $\alpha$:</strong> Khi các đặc trưng lệch thang đo (VD: diện tích $0\text{–}2500\text{ ft}^2$ so với số phòng $1\text{–}5$), đường đồng mức MSE kéo dẹt hình elip khiến Gradient Descent đi zíc-zắc rất chậm. Chuẩn hóa $x_j \leftarrow \frac{x_j - \mu_j}{s_j}$ (Standardization / Mean Normalization, <em>không áp dụng cho cột bias $x_0=1$</em>) giúp đường đồng mức tròn đều và hội tụ nhanh. Trong thực hành, kiểm tra đồ thị $J(\theta)$ giảm đơn điệu qua từng vòng lặp và dò $\alpha$ theo thang nhân $3$: $\dots, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3$.</li>
+            <li><strong>Hồi quy đa thức &amp; Hạn chế của Linear Regression:</strong> Có thể mô hình hóa quan hệ phi tuyến bằng mở rộng đa thức ($x, x^2, x^3, \dots$) rồi vẫn giải như hồi quy tuyến tính theo tham số $\theta$. Tuy nhiên Linear Regression giả định quan hệ tuyến tính trong không gian đặc trưng, <em>nhạy với ngoại lai (Outliers)</em> do bình phương sai số, và khi $N &lt; d$ hoặc có đa cộng tuyến thì $X^T X$ suy biến không khả nghịch (Ridge $L_2$ với $\lambda &gt; 0$ giải quyết triệt để vấn đề này).</li>
           </ul>
 
           <h3>2. Hồi quy Logistic (Logistic Regression) cho Phân loại Nhị phân</h3>
@@ -50,7 +52,8 @@ window.COURSE_MODULES.push(
             <li><strong>Phương pháp Newton-Raphson / IRLS (Iteratively Reweighted Least Squares):</strong> Tận dụng ma trận Hessian $H = \frac{1}{N} X^T R X$ với $R = \text{diag}\big(a_i(1-a_i)\big)$ xác định dương để hội tụ bậc hai cực nhanh chỉ sau vài vòng lặp:
               $$w^{(t+1)} = w^{(t)} - H^{-1}\nabla J(w^{(t)}) = w^{(t)} - (X^T R X)^{-1} X^T (a - y)$$
             </li>
-            <li><strong>Biên quyết định (Decision Boundary):</strong> Dự đoán lớp $1$ khi $\hat{y} \ge 0.5 \iff w^T x + b \ge 0$, tạo thành siêu phẳng tuyến tính $w^T x + b = 0$ chia đôi không gian đặc trưng.</li>
+            <li><strong>Biên quyết định (Decision Boundary):</strong> Dự đoán lớp $1$ khi $\hat{y} \ge 0.5 \iff w^T x + b \ge 0$, tạo thành siêu phẳng tuyến tính $w^T x + b = 0$ chia đôi không gian đặc trưng. Nếu bổ sung đặc trưng đa thức bậc cao (như $x_1^2, x_2^2, x_1 x_2$), Logistic Regression tạo được <em>biên quyết định phi tuyến</em> (đường tròn, elip).</li>
+            <li><strong>Diễn giải Odds Ratio, Regularization &amp; Tối ưu nâng cao:</strong> Tăng đặc trưng $x_j$ thêm $1$ đơn vị sẽ nhân tỷ số cược (Odds) lên $e^{w_j}$ lần. Để chống quá khớp trên tập ít mẫu hoặc nhiều biến, dùng <strong>Regularized Logistic Regression</strong>: $J_{\text{reg}}(w) = J_{\text{BCE}}(w) + \frac{\lambda}{2N}\|w_{1:d}\|_2^2$. Ngoài Gradient Descent và IRLS, thư viện thực tế còn dùng các bộ tối ưu bậc cao không cần chọn $\alpha$ thủ công như <em>Conjugate Gradient, BFGS, L-BFGS</em>. Với bài toán $C \ge 3$ lớp có thể huấn luyện $C$ bộ phân loại nhị phân <strong>One-vs-All (One-vs-Rest)</strong> hoặc dùng trực tiếp <strong>Softmax Regression</strong> (mã hóa nhãn One-hot) dưới đây.</li>
           </ul>
           <div class="interactive-lab-mount my-6" data-interactive-lab="module-2"></div>
           <div class="theory-quick-check my-5 p-4 rounded-xl border border-emerald-500/25 bg-emerald-500/5 dark:bg-emerald-950/20" data-answer="0">
@@ -76,6 +79,40 @@ window.COURSE_MODULES.push(
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Mẹo tính toán ổn định số học (Numerical Stability): Luôn trừ đi $z_{\max} = \max_k z_k$ trên cả tử và mẫu trước khi lấy hàm mũ $e^{z_j - z_{\max}}$ để tránh lỗi tràn số thực (overflow).
           </p>
+
+          <h3>4. Đánh giá &amp; Lựa chọn Mô hình Hồi quy (Linear vs. Ridge/Lasso vs. Logistic)</h3>
+          <div class="overflow-x-auto my-3">
+            <table>
+              <thead>
+                <tr><th>Tiêu chí quyết định</th><th>Linear Regression (OLS)</th><th>Ridge ($L_2$) / Lasso ($L_1$)</th><th>Logistic / Softmax Regression</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bản chất đầu ra $y$</strong></td>
+                  <td>Liên tục $y \in \mathbb{R}$ (giá nhà, doanh số, nhiệt độ).</td>
+                  <td>Liên tục $y \in \mathbb{R}$ (mở rộng của OLS chống Overfitting).</td>
+                  <td>Rời rạc có xác suất: nhị phân $\{0,1\}$ (Logistic) hoặc đa lớp $\{1,\dots,C\}$ (Softmax).</td>
+                </tr>
+                <tr>
+                  <td><strong>Tính tuyến tính &amp; Ngoại lai</strong></td>
+                  <td>Giả định quan hệ tuyến tính; rất nhạy với outliers (dùng thêm đặc trưng đa thức nếu cong).</td>
+                  <td>Giảm độ nhạy hệ số nhờ phạt $\|w\|$; vẫn cần xử lý outliers trước khi fit.</td>
+                  <td>Cho đầu ra bị chặn $(0,1)$, hàm mất mát Cross-Entropy lồi và bền vững hơn MSE cho phân loại.</td>
+                </tr>
+                <tr>
+                  <td><strong>Đa cộng tuyến &amp; Chọn đặc trưng</strong></td>
+                  <td>Dễ phình trọng số hoặc suy biến $X^T X$ nếu các biến tương quan mạnh.</td>
+                  <td><strong>Ridge ($L_2$):</strong> giữ đủ biến, co đều trọng số &amp; đảm bảo khả nghịch. <strong>Lasso ($L_1$):</strong> ép biến nhiễu về $0$.</td>
+                  <td>Hỗ trợ cả phạt $L_1, L_2$ (tham số nghịch đảo $C = 1/\lambda$ trong scikit-learn).</td>
+                </tr>
+                <tr>
+                  <td><strong>Chọn bộ giải theo $(N, d)$</strong></td>
+                  <td colspan="2">Dữ liệu vừa ($d \le 10^4$) &amp; cần nghiệm chính xác: <em>Normal Equation</em>; dữ liệu lớn ($d &gt; 10^4$) hoặc luồng: <em>Gradient Descent + Feature Scaling</em>.</td>
+                  <td>Không có nghiệm đóng $\Rightarrow$ dùng <em>IRLS (Newton)</em> khi $d$ vừa, hoặc <em>L-BFGS / SGD / Adam</em> khi $N, d$ lớn.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div class="my-5 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-surface-900/70">
             <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Các dạng bài tập &amp; Cách ra đề thường gặp</h4>
             <ul class="!mb-0 text-sm space-y-1">
@@ -213,6 +250,17 @@ print(f"MSE = {mse:.4f} | Loss J = 0.5*MSE = {0.5*mse:.4f}")`
             options: ['0', '0.5', '1', 'C'],
             answer: 2,
             explain: 'Mẫu số của hàm Softmax chuẩn hóa tổng các hàm mũ trên toàn bộ C lớp nên vector xác suất đầu ra luôn có các phần tử dương và tổng bằng đúng 1.'
+          },
+          {
+            q: 'Khi bài toán hồi quy có hai đặc trưng lệch thang đo lớn (ví dụ x1 ∈ [500, 2500] và x2 ∈ [1, 5]) và dùng Gradient Descent, kỹ thuật nào giúp đường đồng mức cân đối và hội tụ nhanh hơn?',
+            options: [
+              'Đặt tốc độ học α = 10 để bước nhảy thật lớn',
+              'Chuẩn hóa đặc trưng (Feature Scaling / Mean Normalization) cho x1, x2 (trừ cột bias x0 = 1)',
+              'Nhân thêm cột bias với 1000',
+              'Chuyển sang dùng hàm Softmax cho biến liên tục'
+            ],
+            answer: 1,
+            explain: 'Feature Scaling đưa mọi đặc trưng về cùng khoảng thang đo (Z-score hoặc [-1, 1]), biến đường đồng mức elip dẹt thành gần tròn giúp Gradient Descent tiến thẳng về cực tiểu.'
           }
         ],
         labs: [
@@ -388,6 +436,86 @@ axes[1].set_title('Softmax Regression: Phân vùng 3 lớp học lực')
 axes[1].set_xlabel('Giờ tự học mỗi tuần')
 axes[1].set_ylabel('Điểm quá trình')
 axes[1].legend(loc='lower right', fontsize=8)
+
+plt.tight_layout()
+plt.show()`
+          },
+          {
+            title: 'Lab 2.3: Dữ liệu Giá nhà EE3169 & Ảnh hưởng Feature Scaling trong GD',
+            code: String.raw`# ==============================================================================
+# MODULE 2 - LAB 2.3: LINEAR REGRESSION TRÊN DỮ LIỆU GIÁ NHÀ & FEATURE SCALING
+# (Bộ 10 mẫu thực hành EE3169: Square Feet -> House Price in $1000s)
+# ==============================================================================
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Dữ liệu thực hành chuẩn EE3169 (Linear Regression Example Data)
+X_sqft = np.array([1400, 1600, 1700, 1875, 1100, 1550, 2350, 2450, 1425, 1700], dtype=float)
+y_price = np.array([245, 312, 279, 308, 199, 219, 405, 324, 319, 255], dtype=float)
+N = len(X_sqft)
+
+# 2. Nghiệm giải tích Normal Equation: theta* = (X^T X)^(-1) X^T y
+X_b = np.c_[np.ones(N), X_sqft]
+theta_ne = np.linalg.inv(X_b.T @ X_b) @ (X_b.T @ y_price)
+y_pred = X_b @ theta_ne
+mse = np.mean((y_pred - y_price) ** 2)
+rmse = np.sqrt(mse)
+r2 = 1.0 - np.sum((y_price - y_pred) ** 2) / np.sum((y_price - y_price.mean()) ** 2)
+pred_2000 = theta_ne[0] + theta_ne[1] * 2000.0
+
+print("=== 1. NGHIỆM NORMAL EQUATION (BỘ DỮ LIỆU GIÁ NHÀ EE3169) ===")
+print(f"Phương trình hồi quy : Giá ($1000s) = {theta_ne[0]:.4f} + {theta_ne[1]:.6f} * Diện_tích(sqft)")
+print(f"Đánh giá tập dữ liệu : RMSE = {rmse:.2f} ($1000s) | R² = {r2:.4f}")
+print(f"Dự đoán nhà 2000 sqft: {pred_2000:.2f} nghìn USD")
+
+# 3. So sánh Gradient Descent: Không Feature Scaling vs. Có Feature Scaling (Z-score)
+def run_gd(X_mat, y_vec, lr, n_iters=60):
+    w = np.zeros(X_mat.shape[1])
+    losses = []
+    for _ in range(n_iters):
+        err = X_mat @ w - y_vec
+        losses.append(0.5 * np.mean(err ** 2))
+        grad = (X_mat.T @ err) / len(y_vec)
+        w = w - lr * grad
+    return w, np.array(losses)
+
+# Chưa scaling: X_sqft ~ 1700 lệch rất xa cột bias 1 -> phải dùng lr cực nhỏ (1e-7) và bias hội tụ rất chậm
+w_unscaled, loss_unscaled = run_gd(X_b, y_price, lr=1e-7, n_iters=60)
+
+# Có Z-score scaling: x_norm = (x - mean) / std -> dùng được lr = 0.15 hội tụ cực nhanh!
+mu, sigma = X_sqft.mean(), X_sqft.std()
+X_scaled = np.c_[np.ones(N), (X_sqft - mu) / sigma]
+w_scaled, loss_scaled = run_gd(X_scaled, y_price, lr=0.15, n_iters=60)
+
+# Quy đổi trọng số từ không gian chuẩn hóa về thang đo gốc
+w1_orig = w_scaled[1] / sigma
+w0_orig = w_scaled[0] - w1_orig * mu
+
+print("\n=== 2. SO SÁNH GRADIENT DESCENT SAU 60 VÒNG LẶP ===")
+print(f"Không Feature Scaling (lr=1e-7): w = [{w_unscaled[0]:.4f}, {w_unscaled[1]:.4f}] | Loss J = {loss_unscaled[-1]:.2f}")
+print(f"Có Feature Scaling   (lr=0.15): w_gốc = [{w0_orig:.4f}, {w1_orig:.6f}] | Loss J = {loss_scaled[-1]:.2f} (khớp Normal Eq!)")
+
+# 4. Trực quan hóa đường hồi quy & đường cong hội tụ Loss
+fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.3))
+
+x_line = np.linspace(1000, 2550, 100)
+axes[0].scatter(X_sqft, y_price, color='#2563eb', s=60, edgecolors='white', zorder=4, label='Dữ liệu thực tế (10 căn)')
+axes[0].plot(x_line, theta_ne[0] + theta_ne[1] * x_line, color='#10b981', linewidth=2.2, label='Đường hồi quy OLS')
+axes[0].scatter([2000.0], [pred_2000], color='#ef4444', s=110, marker='*', zorder=5, label=f'Dự đoán 2000 sqft: {pred_2000:.1f}k USD')
+axes[0].set_title('Hồi quy Tuyến tính: Diện tích vs. Giá nhà')
+axes[0].set_xlabel('Diện tích (Square Feet)')
+axes[0].set_ylabel('Giá nhà ($1000s)')
+axes[0].legend(fontsize=8)
+axes[0].grid(alpha=0.3)
+
+axes[1].plot(loss_unscaled, '--', color='#f97316', linewidth=2.0, label='Chưa Scaling (lr=1e-7)')
+axes[1].plot(loss_scaled, '-', color='#10b981', linewidth=2.2, label='Có Z-score Scaling (lr=0.15)')
+axes[1].axhline(0.5 * mse, color='#64748b', linestyle=':', linewidth=1.4, label=f'Mốc tối ưu Normal Eq (J={0.5*mse:.1f})')
+axes[1].set_title('Tốc độ hội tụ GD: Có vs. Không Feature Scaling')
+axes[1].set_xlabel('Vòng lặp (Iteration)')
+axes[1].set_ylabel('Hàm mất mát J(θ)')
+axes[1].legend(fontsize=8)
+axes[1].grid(alpha=0.3)
 
 plt.tight_layout()
 plt.show()`
