@@ -1,0 +1,423 @@
+\RequirePackage{fix-cm}
+\documentclass[8pt,a4paper,landscape]{extarticle}
+
+% ==============================================================================
+% EE3169 - MAY HOC CO BAN & UNG DUNG (HCMUT) - CHEATSHEET TOAN DIEN (7.5pt, 2 TRANG A4, 4 COT)
+% Ho tro bien dich: Tectonic / XeLaTeX / LuaLaTeX (khuyen dung) hoac pdfLaTeX
+% ==============================================================================
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{vietnam}
+  \usepackage[scaled=0.92]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Arial}{%
+    \setmainfont{Arial}\setsansfont{Arial}%
+  }{%
+    \setmainfont{Liberation Sans}\setsansfont{Liberation Sans}%
+  }
+  \renewcommand{\familydefault}{\sfdefault}
+\fi
+
+\usepackage[a4paper,landscape,left=4.5mm,right=4.5mm,top=3.5mm,bottom=3.5mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+
+% Thiet lap co chu chuan 7.5pt (nam giua 7pt va 8pt theo yeu cau)
+\makeatletter
+\DeclareMathSizes{7.5}{7.5}{5.4}{4.4}
+\DeclareMathSizes{7.0}{7.0}{5.0}{4.0}
+\DeclareMathSizes{6.5}{6.5}{4.8}{3.8}
+\renewcommand{\normalsize}{\fontsize{7.5pt}{8.65pt}\selectfont}
+\renewcommand{\small}{\fontsize{7.0pt}{8.1pt}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{6.6pt}{7.6pt}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{6.3pt}{7.2pt}\selectfont}
+\makeatother
+
+% Bang mau hoc thuat gon sach
+\definecolor{navy}{HTML}{0F2C59}
+\definecolor{emerald}{HTML}{047857}
+\definecolor{indigo}{HTML}{3730A3}
+\definecolor{slateink}{HTML}{1E293B}
+\definecolor{exbg}{HTML}{ECFDF5}
+\definecolor{exborder}{HTML}{10B981}
+\definecolor{exambg}{HTML}{EEF2FF}
+\definecolor{examborder}{HTML}{6366F1}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\pagestyle{empty}
+\color{slateink}
+\normalsize
+\linespread{0.93}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8pt}
+\setlength{\columnsep}{3.2mm}
+\setlength{\columnseprule}{0.3pt}
+\def\columnseprulecolor{\color{rulegray}}
+\setlength{\arraycolsep}{1.8pt}
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.04}
+
+% Nen khoang cach cong thuc va danh sach
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{1.5pt plus 0.8pt minus 0.4pt}%
+  \setlength{\belowdisplayskip}{1.5pt plus 0.8pt minus 0.4pt}%
+  \setlength{\abovedisplayshortskip}{0.8pt}%
+  \setlength{\belowdisplayshortskip}{0.8pt}%
+}
+\setlist[itemize]{nosep,leftmargin=2.5mm,topsep=0.4pt,partopsep=0pt,itemsep=0.35pt}
+\setlist[enumerate]{nosep,leftmargin=2.9mm,topsep=0.4pt,partopsep=0pt,itemsep=0.35pt}
+
+% Macro trinh bay module, tieu muc va hop dang bai tap / de thi mau
+\newcommand{\modhdr}[1]{%
+  \par\vspace{1.3pt}%
+  \noindent\colorbox{navy}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{white}\bfseries\fontsize{7.5pt}{8.5pt}\selectfont #1}}%
+  \par\vspace{1pt}%
+}
+\newcommand{\subhdr}[1]{%
+  \par\vspace{1.2pt}%
+  {\color{emerald}\bfseries #1}\par\vspace{0.25pt}%
+}
+\newcommand{\exbox}[2]{%
+  \par\vspace{1pt}%
+  \begingroup
+  \setlength{\fboxsep}{1.9pt}\setlength{\fboxrule}{0.4pt}%
+  \noindent\fcolorbox{exborder}{exbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \raggedright{\color{emerald}\bfseries #1}\par\vspace{0.4pt}#2%
+  }}%
+  \endgroup
+  \par\vspace{1pt}%
+}
+\newcommand{\exambox}[2]{%
+  \par\vspace{1pt}%
+  \begingroup
+  \setlength{\fboxsep}{1.9pt}\setlength{\fboxrule}{0.45pt}%
+  \noindent\fcolorbox{examborder}{exambg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \raggedright{\color{indigo}\bfseries #1}\par\vspace{0.4pt}#2%
+  }}%
+  \endgroup
+  \par\vspace{1pt}%
+}
+\newcommand{\T}{\mathsf{T}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+
+\begin{document}
+\sloppy\raggedright
+
+% Banner tieu de trang 1
+\noindent\colorbox{navy}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \color{white}\bfseries\fontsize{8pt}{9pt}\selectfont
+  \makebox[\linewidth][s]{EE3169 -- MÁY HỌC CƠ BẢN \& ỨNG DỤNG (HCMUT) \hfill CHEATSHEET ĐẦY ĐỦ LÝ THUYẾT, CÔNG THỨC, DẠNG BÀI TẬP \& 4 ĐỀ THI MẪU}%
+}}
+\vspace{1pt}
+
+\begin{multicols*}{4}
+
+% ==============================================================================
+% MODULE 1: TONG QUAN, HE THONG ML & CO SO TOAN HOC
+% ==============================================================================
+\modhdr{M1. TỔNG QUAN, HỆ THỐNG ML \& TOÁN HỌC (CĐR 1, 2)}
+
+\subhdr{1. Hệ thống ML, 5 Thành phần \& Quy trình 6 bước}
+\begin{itemize}
+  \item \textbf{Quan hệ:} $\text{DL} \subset \text{ML} \subset \text{AI}$. \textbf{Tom Mitchell (1997):} Học từ kinh nghiệm $E$ cho nhiệm vụ $T$ đo bởi $P$ (VD Spam: $T$=phân loại Spam/Ham, $E$=email đã gán nhãn, $P$=tỷ lệ đoán đúng / F1).
+  \item \textbf{Phân loại hệ thống ML theo 3 trục:}
+    \begin{itemize}
+      \item \emph{Giám sát:} \textbf{Supervised} (có nhãn: Hồi quy $y\in\mathbb{R}$, Phân loại $y\in\{1..C\}$); \textbf{Unsupervised} (không nhãn: Phân cụm, Giảm chiều); \textbf{Semi/Self-supervised} (ít nhãn + nhiều không nhãn/nhãn giả); \textbf{RL} ($\max \mathbb{E}[\sum_{t=0}^\infty \gamma^t r_t]$) \& \textbf{RecSys}.
+      \item \emph{Cập nhật:} \textbf{Batch (Offline)} (học 1 lần tập tĩnh, ổn định) vs. \textbf{Online} (tăng dần theo luồng, out-of-core, dễ bị nhiễu luồng).
+      \item \emph{Tổng quát hóa:} \textbf{Instance-based} (ghi nhớ mẫu: $k$-NN, chậm lúc suy luận) vs. \textbf{Model-based} (học tham số $\theta$, suy luận nhanh).
+    \end{itemize}
+  \item \textbf{5 thành phần cốt lõi:} Dữ liệu/Đặc trưng; Mô hình $f_\theta$; Hàm mất mát $\mathcal{L}$; Bộ tối ưu; Đánh giá $P$.
+  \item \textbf{Quy trình 6 bước:} (1) Xác định $(T,P,E)$ \& baseline $\to$ (2) Thu thập \& EDA (4 lỗi: thiếu dữ liệu, mất cân bằng lớp, nhãn nhiễu, lệch phân phối Train/Test) $\to$ (3) Tiền xử lý \& chia Train/Val/Test (chỉ \texttt{fit} scaler trên Train tránh \emph{Data Leakage}) $\to$ (4) Chọn mô hình (\emph{Start simple}) $\to$ (5) Chẩn đoán Bias--Variance, CV tinh chỉnh $\to$ (6) Triển khai \& theo dõi \emph{Data Drift}.
+\end{itemize}
+
+\subhdr{2. Đại số Tuyến tính, Giải tích Ma trận, Xác suất \& Tối ưu}
+\begin{itemize}
+  \item \textbf{Chuẩn vector:} $\|w\|_1=\sum|w_i|$, $\|w\|_2=\sqrt{\sum w_i^2}$, $\|w\|_\infty=\max_i|w_i|$, $\|x\|_p=(\sum|x_j|^p)^{1/p}$; $x^\T y=\|x\|_2\|y\|_2\cos\theta$.
+  \item \textbf{Trị riêng \& SVD:} $Av=\lambda v$. Nếu $A=A^\T \Rightarrow A=Q\Lambda Q^\T$ (vector riêng trực giao). \textbf{SVD:} Mọi $X\in\mathbb{R}^{N\times d}$ tách thành $X=U\Sigma V^\T$ ($\sigma_1\ge\sigma_2\ge\dots\ge 0$). Quy tâm $\tilde{X}=X-\mathbf{1}\mu^\T \Rightarrow S=\frac{1}{N}\tilde{X}^\T\tilde{X}=V\big(\frac{\Sigma^\T\Sigma}{N}\big)V^\T \Rightarrow$ các cột của $V$ là trục PCA!
+  \item \textbf{Gradient \& Chain Rule:} $\nabla_w(a^\T w)=a$; $\nabla_w(w^\T Aw)=(A+A^\T)w$; $\nabla_w\|Xw-y\|_2^2=2X^\T(Xw-y)$. Chain Rule: $\frac{\partial\mathcal{L}}{\partial w}=\big(\frac{\partial z}{\partial w}\big)^\T\frac{\partial\mathcal{L}}{\partial z}$.
+  \item \textbf{Hessian $H_{ij}=\frac{\partial^2 f}{\partial w_i\partial w_j}$ \& Sylvester 2D:} Lồi $\Leftrightarrow H(w)\succeq 0$ ($\forall\lambda_i\ge 0$). Tại $\nabla f(w^*)=0$ ($\Delta_1=f_{xx}, \Delta_2=\det H=f_{xx}f_{yy}-f_{xy}^2$): $\Delta_1>0,\det H>0\Rightarrow$ Cực tiểu; $\Delta_1<0,\det H>0\Rightarrow$ Cực đại; $\det H<0\Rightarrow$ \textbf{Điểm yên ngựa} (Saddle point).
+  \item \textbf{MLE / MAP:} $\hat{\theta}_{\text{MLE}}=\argmax_\theta\sum\log P(y_i|x_i;\theta)$; $\hat{\theta}_{\text{MAP}}=\argmax_\theta[\sum\log P(y_i|x_i;\theta)+\log P(\theta)]$ (Gaussian prior $\leftrightarrow L_2$; Laplace $\leftrightarrow L_1$).
+  \item \textbf{Gradient Descent:} $w^{(t+1)}=w^{(t)}-\eta\nabla_w\mathcal{L}(w^{(t)})$. Hàm bậc hai hội tụ khi $0<\eta<\frac{2}{\lambda_{\max}(H)}$; vượt ngưỡng sẽ phân kỳ.
+\end{itemize}
+
+\exbox{Dạng BT M1 (D1--D3): Cực trị, GD \& PCA-SVD}{%
+  \textbf{D1 (Điểm dừng \& Hessian):} Giải $\nabla f=0$; tính $H=\begin{bmatrix}f_{xx}&f_{xy}\\f_{yx}&f_{yy}\end{bmatrix}$; xét dấu $\Delta_1=f_{xx}$ và $\det H$ theo Sylvester.\\
+  \textbf{D2 (Cập nhật tay GD):} Tính $\nabla f(w^{(t)})$, cập nhật $w^{(t+1)}=w^{(t)}-\eta\nabla f(w^{(t)})$ và kiểm tra giá trị loss giảm dần.\\
+  \textbf{D3 (SVD/PCA từ $X$):} Tính $\mu=\frac{1}{N}\sum x_i$, lập $\tilde{X}=X-\mathbf{1}\mu^\T$, $S=\frac{1}{N}\tilde{X}^\T\tilde{X}$ rồi giải $\det(S-\lambda I)=0$.
+}
+
+% ==============================================================================
+% MODULE 2: MO HINH TUYEN TINH
+% ==============================================================================
+\modhdr{M2. MÔ HÌNH TUYẾN TÍNH (LINEAR, POLYNOMIAL, LOGISTIC)}
+
+\subhdr{1. Hồi quy Tuyến tính, Đa thức \& Chính quy hóa}
+Với $x_i=[1, x_{i1},\dots,x_{id}]^\T$, $\hat{y}_i=w^\T x_i$, $J(w)=\frac{1}{2N}\|Xw-y\|_2^2$, $\nabla_w J=\frac{1}{N}X^\T(Xw-y)$:
+\begin{itemize}
+  \item \textbf{Normal Equation:} $w^*=(X^\T X)^{-1}X^\T y$ (tốn $O(d^3)$; ưu tiên GD khi $d>10^4$). Nghịch đảo $2\times 2$: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$.
+  \item \textbf{Feature Scaling \& Chọn $\alpha$:} $x_j\leftarrow\frac{x_j-\mu_j}{s_j}$ (không scale $x_0=1$) giúp đường đồng mức tròn đều. Dò $\alpha$ theo bội $3$: $0.001, 0.003, 0.01, 0.03, 0.1, 0.3$.
+  \item \textbf{Đa thức \& Hạn chế OLS:} Mở rộng $X=[1, x, x^2\dots]$ cho đường cong (Parabol $Y=a+bX+cX^2$ có cực trị tại $X^*=-\frac{b}{2c}$). OLS nhạy outliers, suy biến $(X^\T X)$ khi $N<d$ hoặc đa cộng tuyến.
+  \item \textbf{Regularization ($\tilde{I}=\diag(0,1,\dots,1)$ không phạt bias $w_0$):}
+    \begin{itemize}
+      \item \textbf{Ridge ($L_2$):} $J+\frac{\lambda}{2N}\|w_{1:d}\|_2^2 \Rightarrow w^*_{\text{Ridge}}=(X^\T X+\lambda\tilde{I})^{-1}X^\T y$ (nếu phạt $\frac{\lambda}{2}\|w_{1:d}\|_2^2$ không chia $N$ thì dùng $N\lambda\tilde{I}$). Luôn khả nghịch $\forall\lambda>0$, co đều trọng số.
+      \item \textbf{Lasso ($L_1$):} $J+\frac{\lambda}{N}\|w_{1:d}\|_1$. Hình học $L_1$ có đỉnh nhọn trên trục $\Rightarrow$ ép trọng số nhiễu bằng đúng $0$ (\emph{Feature Selection}).
+    \end{itemize}
+\end{itemize}
+
+\subhdr{2. Hồi quy Logistic, IRLS, Softmax \& So sánh (CĐR 3)}
+\begin{itemize}
+  \item \textbf{Sigmoid:} $a=\hat{y}=\sigma(z)=\frac{1}{1+e^{-z}}\in(0,1)$, $\sigma'(z)=\sigma(z)(1-\sigma(z))$, $\ln\frac{P(y=1|x)}{1-P(y=1|x)}=w^\T x$. Tăng $x_j$ thêm $1 \Rightarrow$ nhân Odds với $e^{w_j}$.
+  \item \textbf{BCE Loss (lồi):} $J_{\text{BCE}}=-\frac{1}{N}\sum[y_i\ln a_i+(1-y_i)\ln(1-a_i)]$, $\nabla_w J=\frac{1}{N}X^\T(a-y)$. Phạt $L_2$: $J_{\text{reg}}=J_{\text{BCE}}+\frac{\lambda}{2N}\|w_{1:d}\|_2^2$ ($C=1/\lambda$ trong sklearn).
+  \item \textbf{IRLS / Newton-Raphson:} $w^{(t+1)}=w^{(t)}-(X^\T R X)^{-1}X^\T(a-y)$ với $R=\diag(a_i(1-a_i))$. Thực tế còn dùng BFGS / L-BFGS.
+  \item \textbf{Biên quyết định \& Đa lớp:} $w^\T x+b=0$ (phi tuyến nếu thêm $x_1^2, x_2^2, x_1 x_2$). Đa lớp dùng \textbf{One-vs-All} ($C$ bộ nhị phân) hoặc \textbf{Softmax} (trừ $z_{\max}$ trước $\exp$ chống overflow):
+    \begin{gather*}
+      a_{ji}=\frac{e^{z_{ji}-z_{\max}}}{\sum_k e^{z_{ki}-z_{\max}}},\quad J_{\text{CE}}=-\frac{1}{N}\sum_{i,j}y_{ji}\ln a_{ji},\\
+      \nabla_{w_j}J_{\text{CE}}=\frac{1}{N}\sum_i(a_{ji}-y_{ji})x_i
+    \end{gather*}
+\end{itemize}
+{\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{12mm}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{25mm}@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Linear / Ridge / Lasso} & \textbf{Logistic / Softmax} \\
+\midrule
+Đầu ra & Liên tục $y\in\mathbb{R}$ & Xác suất rời rạc $(0,1)$ \\
+Loss/Biên & MSE (lồi) + $L_1/L_2$, nhạy outlier & BCE/CCE (lồi), biên $w^\T x+b=0$ \\
+Ứng dụng & Dự báo số; Ridge đa cộng tuyến; Lasso lọc biến & Phân loại + Odds Ratio; $C=1/\lambda$ \\
+Bộ giải & $d\le 10^4$: Normal Eq.; lớn: GD & IRLS; lớn: L-BFGS / SGD / Adam \\
+\bottomrule
+\end{tabular}}
+
+\exbox{Dạng BT M2 (D4--D5): Normal Eq., Logistic \& Softmax}{%
+  \textbf{D4 (Normal Eq.):} Lập $X$ (cột đầu $1$), tính $X^\T X, X^\T y \to w^*=(X^\T X)^{-1}X^\T y \to \hat{y}=Xw^*, \text{MSE}=\frac{1}{N}\sum(y_i-\hat{y}_i)^2$.\\
+  \textbf{D5 (Logistic/Softmax):} Biên $\hat{y}=0.5 \Leftrightarrow w^\T x+b=0$; $z\to\sigma(z)\to\ell_{\text{BCE}}$. Softmax tính $z_k=w_k^\T x$, chuẩn hóa $e^{z_k-z_{\max}}/\sum e^{z_j-z_{\max}}$.
+}
+
+\exambox{ĐỀ THI MẪU 2 \& 3: Regularization ($Cw_j^2$) \& Đa thức Bậc 2}{%
+  \textbf{Đề 2 (Phạt từng $w_j$ trong Logistic: $\max \sum\log P(y_i|x_i)-Cw_j^2$ khi $C\to\infty$):}\\
+  Phạt $C\to\infty$ ép $w_j\to 0$, làm giảm độ tự do nên \textbf{Training Error TĂNG} trong cả 3 trường hợp: \textbf{(a) $j=0$ ($w_0\to 0$):} biên $w_1 x_1+w_2 x_2=0$ bị ép qua gốc $(0,0)$, mất dịch chuyển tịnh tiến (tăng lỗi nếu dữ liệu lệch gốc; chỉ giữ nguyên nếu biên tối ưu vốn qua gốc); \textbf{(b) $j=1$ ($w_1\to 0$):} mất $x_1$, biên ngang $w_0+w_2 x_2=0$; \textbf{(c) $j=2$ ($w_2\to 0$):} mất $x_2$, biên dọc $w_0+w_1 x_1=0$.\\
+  \textbf{Đề 3 (Nhiệt độ $X$ -- Tiền điện $Y$):} $Y$ giảm ($20\!\to\!60$: $125\!\to\!90$) rồi tăng ($60\!\to\!90$: $90\!\to\!130$) $\Rightarrow$ Parabol chữ U bề lõm quay lên $\Rightarrow$ Chọn \textbf{D ($Y=a+bX+cX^2,\,c>0$)}. Lập $\mathbf{X}=[1, X_i, X_i^2]\in\mathbb{R}^{6\times 3}$, giải $(\mathbf{X}^\T\mathbf{X})^{-1}\mathbf{X}^\T\mathbf{Y} \Rightarrow a=177.80,\; b=-3.1683,\; c=+0.0292$.
+}
+
+% ==============================================================================
+% MODULE 3: LY THUYET QUYET DINH, K-NN, NAIVE BAYES & SVM
+% ==============================================================================
+\modhdr{M3. QUYẾT ĐỊNH, k-NN, NAIVE BAYES \& SVM (CĐR 2, 4)}
+
+\subhdr{1. Lý thuyết Quyết định, k-NN \& Naive Bayes}
+\begin{itemize}
+  \item \textbf{Decision-Theoretic:} Chọn $\omega_i$ nếu $d_i(x)>d_j(x)\;(\forall j\ne i)$, biên $d_i(x)-d_j(x)=0$. \textbf{Minimum Distance:} tâm $m_j=\frac{1}{N_j}\sum_{x\in\omega_j}x$, $d_j(x)=x^\T m_j-\frac{1}{2}m_j^\T m_j$ (mặt trung trực $m_i m_j$).
+  \item \textbf{$k$-NN (Instance/Lazy):} Bỏ phiếu $k$ láng giềng gần nhất (bắt buộc Scale). $k$ nhỏ ($k=1$) $\Rightarrow$ lồi lõm dễ Overfit; $k$ lớn $\Rightarrow$ quá mượt dễ Underfit.
+  \item \textbf{Naive Bayes:} Giả định các đặc trưng độc lập có điều kiện khi biết lớp:
+    \begin{align*}
+      \hat{y}&=\argmax_{c\in\mathcal{C}}P(c)\prod_{j=1}^d P(x_j|c)\\
+      &=\argmax_{c\in\mathcal{C}}\Big[\log P(c)+\sum_{j=1}^d\log P(x_j|c)\Big]
+    \end{align*}
+    \begin{itemize}
+      \item \emph{Gaussian NB:} $P(x_i|c)=\frac{1}{\sqrt{2\pi\sigma_{ci}^2}}\exp\!\big(-\frac{(x_i-\mu_{ci})^2}{2\sigma_{ci}^2}\big)$, $\hat{\mu}_{ci}=\frac{1}{N_c}\sum x_{ki}$, $\hat{\sigma}_{ci}^2=\frac{1}{N_c}\sum(x_{ki}-\hat{\mu}_{ci})^2$. Đa biến dùng chung hiệp phương sai $C$: $d_j(x)=\ln P(\omega_j)+x^\T C^{-1}m_j-\frac{1}{2}m_j^\T C^{-1}m_j$.
+      \item \emph{Multinomial NB + Làm trơn Laplace / $m$-estimate:}
+        $P(w_k|c)=\frac{N_{ck}+\alpha}{\sum_v N_{cv}+\alpha|V|}$ ($\alpha=1$ Laplace); tổng quát $P(x_i|c)=\frac{n_c+mp}{n+m}$.
+      \item \emph{Bernoulli NB:} $x_j\in\{0,1\}$, $P(x|c)=\prod_j p_{cj}^{x_j}(1-p_{cj})^{1-x_j}$ ($p_{cj}=\frac{N_{cj}^{\text{doc}}+\alpha}{N_c^{\text{doc}}+2\alpha}$).
+    \end{itemize}
+\end{itemize}
+
+\subhdr{2. Support Vector Machine (SVM) \& Kernel Trick}
+Nhãn $y_i\in\{-1,+1\}$, siêu phẳng $w^\T x+b=0$, biên $w^\T x+b=\pm 1$, độ rộng lề (Margin) $\gamma=\frac{2}{\|w\|_2}$.
+\begin{itemize}
+  \item \textbf{Hard-Margin:} $\min_{w,b}\frac{1}{2}\|w\|_2^2$ s.t. $y_i(w^\T x_i+b)\ge 1$.
+  \item \textbf{Soft-Margin \& Hinge Loss ($\xi_i\ge 0$):}
+    $\min_{w,b,\xi}\frac{1}{2}\|w\|_2^2+C\sum\xi_i$ s.t. $y_i(w^\T x_i+b)\ge 1-\xi_i \Leftrightarrow \min\frac{1}{2}\|w\|_2^2+C\sum\max(0,1-y_i(w^\T x_i+b))$.
+    $C$ lớn $\Rightarrow$ phạt lỗi nặng, lề hẹp (Overfit); $C$ nhỏ $\Rightarrow$ lề rộng mượt, chịu nhiễu.
+  \item \textbf{Dual Lagrange \& KKT:} $\max_\alpha \sum\alpha_i-\frac{1}{2}\sum_{i,j}\alpha_i\alpha_j y_i y_j K(x_i,x_j)$ s.t. $0\le\alpha_i\le C,\,\sum\alpha_i y_i=0$; $w=\sum_{i\in\mathcal{SV}}\alpha_i y_i x_i$; $f(x)=\sign(\sum_{i\in\mathcal{SV}}\alpha_i y_i K(x_i,x)+b)$.
+    \textbf{KKT:} $\alpha_i=0$ (ngoài lề đúng); $0<\alpha_i<C$ (ngay trên lề $=1$); $\alpha_i=C$ (vi phạm $\xi_i>0$).
+  \item \textbf{3 Kernels $K(x,z)=\phi(x)^\T\phi(z)$:} Linear ($x^\T z$); Poly ($(\gamma x^\T z+r)^d$); RBF ($\exp(-\gamma\|x-z\|_2^2)$: $\gamma$ lớn ôm sát điểm dễ Overfit).
+  \item \textbf{Ưu/Nhược:} \emph{Ưu:} mạnh khi $d>N$, tối ưu lồi toàn cục, suy luận chỉ cần SVs. \emph{Nhược:} chậm khi $N$ lớn ($O(N^2\div N^3)$), phải Scaling, nhạy $(C,\gamma)$, cần Platt Scaling để xuất xác suất.
+\end{itemize}
+
+\exbox{Dạng BT M3 (D6--D8): MNB, GNB \& SVM 2D}{%
+  \textbf{D6 (Spam MNB):} Tính $P(c)$; tính từng từ $\frac{N_{ck}+\alpha}{N_c+\alpha|V|}$ (nhớ cộng $\alpha|V|$ ở mẫu!); nhân $P(c)\prod P(w_k|c)$ rồi chuẩn hóa.\\
+  \textbf{D7 (GNB):} Thay $x_i,\mu_{ci},\sigma_{ci}^2$ vào mật độ chuẩn, so sánh $P(c)\prod P(x_i|c)$.\\
+  \textbf{D8 (Hard SVM 2D):} Xác định cặp SVs khác lớp gần nhau nhất; $w\parallel\overrightarrow{AB}$, trung điểm thỏa $w^\T x_M+b=0$, giải $y_i(w^\T x_i+b)=1 \Rightarrow w, b, \gamma=2/\|w\|_2$.
+}
+
+\subhdr{3. So sánh Nhanh Các Bộ Phân loại Cổ điển}
+{\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{12mm}>{\raggedright\arraybackslash}p{14mm}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{18mm}@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Cần Scaling?} & \textbf{Biên / Giả định} & \textbf{Ưu / Nhược chính} \\
+\midrule
+$k$-NN & \textbf{Có} (khoảng cách) & Phi tuyến tự do ($k$ nhỏ Overfit) & Train $O(1)$, Test chậm $O(Nd)$ \\
+Naive Bayes & Không (GNB ít nhạy) & Độc lập có điều kiện & Cực nhanh, tốt với ít mẫu / văn bản \\
+Logistic & Nên (GD hội tụ) & Tuyến tính $w^\T x+b=0$ & Cho xác suất chuẩn, dễ diễn giải \\
+SVM (RBF) & \textbf{Bắt buộc} & Lề cực đại + Kernel & Tốt khi $d>N$; chậm nếu $N$ rất lớn \\
+\bottomrule
+\end{tabular}}
+
+% ==============================================================================
+% TRANG 2 - BAT DAU MODULE 4
+% ==============================================================================
+\columnbreak
+\modhdr{M4. MẠNG NƠ-RON \& HỌC SÂU (CĐR 5, 6, 7, 8)}
+
+\subhdr{1. Perceptron (PLA / LMSE) \& Chứng minh XOR}
+\begin{itemize}
+  \item \textbf{Perceptron:} $\hat{y}=\sign(w^\T x+b)$. \textbf{PLA:} $w\leftarrow w+\eta y_i x_i$ nếu $y_i w^\T x_i\le 0$ (hội tụ hữu hạn bước khi tách tuyến tính). Nếu không tách được: \textbf{LMSE / Widrow-Hoff} $w\leftarrow w+\alpha(r-w^\T x)x$ ($0.1<\alpha<1$).
+  \item \textbf{Chứng minh XOR:} $(0,0)\!\to\!0\Rightarrow b<0$; $(0,1)\!\to\!1\Rightarrow w_2+b\ge 0$; $(1,0)\!\to\!1\Rightarrow w_1+b\ge 0 \Rightarrow w_1+w_2+b\ge -b>0$, trái $(1,1)\!\to\!0\,(w_1+w_2+b<0)$ $\Rightarrow$ cần \textbf{MLP}.
+\end{itemize}
+
+\subhdr{2. MLP, Backprop, Activation \& Thiết kế Mạng (CĐR 5, 6)}
+\begin{itemize}
+  \item \textbf{Activation \& Đạo hàm:} Sigmoid $\sigma'(z)=\sigma(1-\sigma)\le 0.25$ (Vanishing Gradient); $\tanh'(z)=1-\tanh^2(z)\in(0,1]$; $\text{ReLU}(z)=\max(0,z)$, $\text{ReLU}'=\mathbb{I}(z>0)$; Leaky ReLU $\max(0.01z,z)$ chống \emph{Dying ReLU}; Softmax (đa lớp).
+  \item \textbf{Forward ($Z^{[l]}=W^{[l]}A^{[l-1]}+B^{[l]},\,A^{[l]}=f^{[l]}(Z^{[l]})$) \& Backprop:}
+    \begin{gather*}
+      \delta^{[L]}=\nabla_{a^{[L]}}C\odot f'^{[L]}(z^{[L]}),\quad \frac{\partial C}{\partial b^{[l]}}=\delta^{[l]},\\
+      \delta^{[l]}=\big((W^{[l+1]})^\T\delta^{[l+1]}\big)\odot f'^{[l]}(z^{[l]}),\\
+      \frac{\partial C}{\partial W^{[l]}}=\delta^{[l]}(a^{[l-1]})^\T
+    \end{gather*}
+    (Batch $N_p$: chia $N_p$; CE + Sigmoid/Softmax $\Rightarrow\delta^{[L]}=\hat{y}-y$).
+  \item \textbf{Khởi tạo, Optim \& Reg.:} \textbf{Init:} He $\mathcal{N}(0,2/n_{\text{in}})$ (ReLU); Xavier $\mathcal{N}(0,2/(n_{\text{in}}+n_{\text{out}}))$ (Tanh/Sig). \textbf{Optim:} SGD+Momentum, RMSprop, \textbf{Adam} ($\eta=3\!\times\! 10^{-4}$). \textbf{BatchNorm:} $\hat{z}=\frac{z-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\,y=\gamma\hat{z}+\beta$. \textbf{Dropout:} tắt tỷ lệ $p$ lúc Train, bật đủ lúc Test.
+\end{itemize}
+{\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{14mm}>{\raggedright\arraybackslash}p{14mm}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{16mm}@{}}
+\toprule
+\textbf{Bài toán} & \textbf{Output Act.} & \textbf{Loss} & \textbf{Nút ra} \\
+\midrule
+Hồi quy & Linear & MSE / MAE & $1$ (hoặc $k$) \\
+Nhị phân & Sigmoid $\sigma$ & BCE & $1$ ($P(y=1)$) \\
+Đa lớp ($C$) & Softmax & Cat. CE & $C$ (One-hot) \\
+\bottomrule
+\end{tabular}}
+
+\subhdr{3. CNN (Kích thước, Params, RF, FLOPs) \& Cột mốc DL}
+\begin{itemize}
+  \item \textbf{Trọn bộ Công thức CNN ($H\times W$, kernel $K_h\times K_w$, stride $S$, padding $P$):}
+    \begin{itemize}
+      \item \emph{Feature Map:} $O=\left\lfloor\frac{W-K+2P}{S}\right\rfloor+1$. Dùng \texttt{same} ($O=W, S=1$) $\Rightarrow P=\frac{K-1}{2}$.
+      \item \emph{Flatten:} $N_{\text{flat}}=H\cdot W\cdot C$. \textbf{Max-Pool:} $\mathbf{0}$ tham số, $C_{\text{out}}=C_{\text{in}}$.
+      \item \emph{Params:} $\text{Conv}=(K_h K_w C_{\text{in}}+1)C_{\text{out}}$; $\text{FC}=(N_{\text{in}}+1)N_{\text{out}}$.
+      \item \emph{Receptive Field ($RF_0=1, J_0=1$):} $RF_l=RF_{l-1}+(K_l-1)J_{l-1}$, $J_l=J_{l-1}S_l$ (không phụ thuộc $P$).
+      \item \emph{MACs \& FLOPs ($\approx 2\times\text{MACs}$):} $\text{MACs}_{\text{Conv}}=H_{\text{out}}W_{\text{out}}C_{\text{out}}(K_h K_w C_{\text{in}})$; $\text{MACs}_{\text{FC}}=N_{\text{in}}N_{\text{out}}$.
+    \end{itemize}
+  \item \textbf{Cột mốc CNN \& Detection:} LeNet-5 (MNIST); AlexNet (ReLU, Dropout, GPU); VGG ($3\times 3$ sâu); Inception (đa nhánh + $1\times 1$ giảm kênh); \textbf{ResNet} ($H(x)=\mathcal{F}(x)+x\Rightarrow\frac{\partial\mathcal{L}}{\partial x}=\frac{\partial\mathcal{L}}{\partial H}(\frac{\partial\mathcal{F}}{\partial x}+I)$ chống suy giảm gradient $>100$ tầng); DenseNet (nối dày đặc); Xception/MobileNet (Depthwise Separable cho edge). \textbf{Detection:} R-CNN/Faster R-CNN (2-stage: RPN đề xuất vùng $\to$ phân loại, chính xác cao) vs. \textbf{YOLO} (1-stage: lưới $S\times S$ quét 1 lần, real-time FPS cao).
+  \item \textbf{RNN, LSTM, GRU \& Transformer:} \textbf{RNN:} $h_t=\tanh(W_{hh}h_{t-1}+W_{xh}x_t+b_h)$, BPTT dễ Vanishing trên chuỗi dài. \textbf{LSTM:} ô nhớ $c_t$ + 3 cổng Forget/Input/Output. \textbf{GRU:} 2 cổng Update/Reset. \textbf{Transformer:} $\text{Attn}(Q,K,V)=\text{softmax}(\frac{QK^\T}{\sqrt{d_k}})V$, Multi-Head + PosEnc, song song toàn chuỗi, nhớ $O(L^2)$ (BERT, GPT, ViT).
+\end{itemize}
+{\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{12mm}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{16mm}>{\raggedright\arraybackslash}p{16mm}@{}}
+\toprule
+\textbf{Kiến trúc} & \textbf{Ưu điểm} & \textbf{Hạn chế} & \textbf{Ứng dụng} \\
+\midrule
+MLP/DNN & Tổng quát bảng & Mất cấu trúc, lớn & Tabular \\
+CNN & Chia sẻ trọng số & Trường nhìn cục bộ & Ảnh, YOLO/R-CNN \\
+RNN/LSTM & Chuỗi dài thay đổi & Tuần tự, chậm & Time-series, IoT \\
+Transformer & Song song, xa tốt & $O(L^2)$, nhiều data & NLP/LLM, ViT \\
+\bottomrule
+\end{tabular}}
+
+\subhdr{4. Lựa chọn Kiến trúc \& 5 Bước Gỡ lỗi DNN (CĐR 8)}
+\textbf{Chọn:} Ảnh $\to$ LeNet $\to$ ResNet/MobileNet/Transfer; Chuỗi $\to$ LSTM 1 tầng $\to$ Transformer; Multimodal $\to$ Concatenate nhánh rồi Dense. \textbf{Gỡ lỗi:} (1) Chuẩn hóa $[0,1]$/Z-score, Adam \texttt{3e-4}, tắt Reg.; (2) \textbf{Overfit 1 mini-batch} ($1\text{–}32$ mẫu, loss phải $\to 0$); (3) Chẩn đoán Bias--Variance; (4) Sửa Underfit/Overfit; (5) Coarse-to-Fine Random Search.
+
+\exbox{Dạng BT M4 (D9--D11): XOR MLP, Backprop \& Chuỗi CNN}{%
+  \textbf{D9 (XOR thiết kế):} \emph{Step:} $h_1=\mathbb{I}(x_1+x_2-0.5\ge 0)$ (OR), $h_2=\mathbb{I}(-x_1-x_2+1.5\ge 0)$ (NAND), $\hat{y}=\mathbb{I}(h_1+h_2-1.5\ge 0)$. \emph{ReLU:} $h_1=\text{ReLU}(x_1+x_2),\,h_2=\text{ReLU}(x_1+x_2-1),\,\hat{y}=h_1-2h_2$.\\
+  \textbf{D10 (Forward + Backprop):} $z^{[1]}\to a^{[1]}\to z^{[2]}\to\hat{y}$; $\delta^{[2]}=\hat{y}-y$, $\nabla W^{[2]}=\delta^{[2]}(a^{[1]})^\T$, $\delta^{[1]}=((W^{[2]})^\T\delta^{[2]})\odot f'(z^{[1]})$ \emph{(chú ý ReLU': $z_i\le 0\Rightarrow 0$!)}, cập nhật $W-\eta\nabla W$.\\
+  \textbf{D11 (CNN):} Tính $H_{\text{out}}$ qua từng tầng; Pool giữ $C$ ($0$ params); Conv kế lấy $C_{\text{in}}=C_{\text{out}}$ trước; FC: $(HWC+1)N_{\text{out}}$.
+}
+
+\exambox{ĐỀ THI MẪU 1 \& 4: Forward XOR (2 ngõ ra) \& AlexNet CNN}{%
+  \textbf{Đề 1 (XOR 2-2-2 Sigmoid):} Nhân cột $\mathbf{z}^{(l)}=\mathbf{W}(l)\mathbf{a}^{(l-1)}+\mathbf{b}(l)$ tại $\mathbf{x}=[1,1]^\T$: $\mathbf{z}^{(2)}=[14.174,\,4.486]^\T \Rightarrow \mathbf{a}^{(2)}=[1.0000,\,0.98886]^\T \Rightarrow \mathbf{z}^{(3)}=[+4.5640,\,-4.5630]^\T$. Sigmoid: $\hat{\mathbf{y}}=[0.9897,\,0.0103]^\T$; Softmax: $[0.9999,\,0.0001]^\T$. Ngõ ra 1 = Lớp $0$, ngõ ra 2 = Lớp $1 \Rightarrow$ Chọn \textbf{Lớp 0} ($1\oplus 1=0$).\\
+  \textbf{Đề 4 (AlexNet $227\times 227\times 3$):}
+  (1) \emph{Size:} Conv1 $\lfloor(227-11)/4\rfloor+1=55$ ($55^2\times 96$); Pool1 $\lfloor(55-3)/2\rfloor+1=27$; Pool2 $\to 13$; Pool3 $\to 6$.
+  (2) \emph{`same` ($S=1$):} $P=\frac{K-1}{2} \Rightarrow$ Conv2 ($K=5$): $P=2$; Conv3--5 ($K=3$): $P=1$.
+  (3) \emph{Flatten:} $6\times 6\times 256=9{,}216$.
+  (4) \emph{Params:} Conv1 $(11^2\cdot 3+1)\cdot 96=34{,}944$; Conv2 $(5^2\cdot 96+1)\cdot 256=614{,}656$; \textbf{Max-Pool $=0$}; FC1 $(9216+1)\cdot 4096=37{,}752{,}832$; \textbf{Output Softmax} $(4096+1)\cdot 1000=4{,}097{,}000$ (Tổng $62.38\text{M}$: FC $94\%$, Conv $6\%$).
+  (5) \emph{RF \& FLOPs:} Conv1 ($11, J=4$), Pool1 ($19, J=8$), Conv2 ($51, J=8$), Pool3 ($195, J=32$). Tổng $\mathbf{1.135\text{G MACs} \approx 2.27\text{G FLOPs}}$ (Conv chiếm $\mathbf{94.8\%}$ FLOPs; Conv2 lớn nhất $895.8\text{M}$).
+}
+
+% ==============================================================================
+% MODULE 5: HOC KHONG GIAM SAT & GIAM CHIEU
+% ==============================================================================
+\modhdr{M5. HỌC KHÔNG GIÁM SÁT \& GIẢM CHIỀU (CĐR 2)}
+
+\subhdr{1. Phân cụm K-Means \& Gaussian Mixture Model (EM)}
+\begin{itemize}
+  \item \textbf{K-Means:} Tối thiểu $\text{WCSS}=\sum_{i=1}^N\sum_{k=1}^K r_{ik}\|x_i-\mu_k\|_2^2$. Lặp: (1) \emph{Assign:} gán tâm gần nhất ($r_{ik}\in\{0,1\}$); (2) \emph{Update:} $\mu_k=\frac{1}{|C_k|}\sum_{x\in C_k}x$. \textbf{K-Means++:} chọn tâm mới xác suất $\propto D(x)^2$. Chọn $K$: \textbf{Elbow} \& \textbf{Silhouette} $s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}\in[-1,1]$ (gần $+1$ tốt).
+  \item \textbf{Ưu/4 Hạn chế K-Means:} Nhanh $O(NKd)$; nhưng nhạy khởi tạo \& outliers, chọn trước $K$, giả định cụm hình cầu đồng kích thước (hỏng với elip nghiêng), gán cứng thiếu xác suất.
+  \item \textbf{GMM \& EM:} $P(x)=\sum_{k=1}^K \pi_k\mathcal{N}(x|\mu_k,\Sigma_k)$ với $\mathcal{N}=\frac{1}{(2\pi)^{d/2}|\Sigma_k|^{1/2}}\exp(-\frac{1}{2}(x-\mu_k)^\T\Sigma_k^{-1}(x-\mu_k))$. Tối đa Log-Likelihood $\sum_i\ln\sum_k\pi_k\mathcal{N}(x_i|\mu_k,\Sigma_k)$:
+    \begin{itemize}
+      \item \emph{E-step:} $\gamma_{ik}=\frac{\pi_k\mathcal{N}(x_i|\mu_k,\Sigma_k)}{\sum_j\pi_j\mathcal{N}(x_i|\mu_j,\Sigma_j)}$ (trách nhiệm mềm).
+      \item \emph{M-step ($N_k=\sum_i\gamma_{ik}$):} $\mu_k^{\text{new}}=\frac{1}{N_k}\sum\gamma_{ik}x_i$, $\pi_k^{\text{new}}=\frac{N_k}{N}$, $\Sigma_k^{\text{new}}=\frac{1}{N_k}\sum\gamma_{ik}(x_i-\mu_k^{\text{new}})(x_i-\mu_k^{\text{new}})^\T$.
+    \end{itemize}
+\end{itemize}
+
+\subhdr{2. Giảm chiều: PCA, Truncated SVD \& LDA (Fisher)}
+\begin{itemize}
+  \item \textbf{PCA (Không giám sát):} Giải $\Sigma v_i=\lambda_i v_i$ ($\lambda_1\ge\dots\ge\lambda_d\ge 0$, $\Sigma=\frac{1}{N}\tilde{X}^\T\tilde{X}$). Chiếu $Z=\tilde{X}W_k$, tái tạo $\hat{X}=ZW_k^\T+\mathbf{1}\mu^\T$. Tỷ lệ phương sai giữ lại: $\frac{\sum_{j=1}^k\lambda_j}{\sum_{j=1}^d\lambda_j}$; sai số tái tạo: $\frac{1}{N}\|X-\hat{X}\|_F^2=\sum_{j=k+1}^d\lambda_j$.
+  \item \textbf{Truncated SVD:} $X\approx U_k\Sigma_k V_k^\T$ không quy tâm $\Rightarrow$ giữ cấu trúc thưa cho TF-IDF, ma trận User--Item lớn.
+  \item \textbf{LDA (Có giám sát):} Cực đại $\frac{|W^\T S_B W|}{|W^\T S_W W|}$ với $S_W=\sum_c\sum_{x\in\mathcal{D}_c}(x-\mu_c)(x-\mu_c)^\T$, $S_B=\sum_c N_c(\mu_c-\mu)(\mu_c-\mu)^\T \Rightarrow S_W^{-1}S_B v=\lambda v$. Tối đa $\min(d, C-1)$ chiều!
+\end{itemize}
+
+\exbox{Dạng BT M5 (D12--D14): K-Means, PCA 2x2 \& GMM}{%
+  \textbf{D12 (K-Means):} Lập bảng $\|x_i-\mu_k\|_2^2$ (không cần căn), gán cụm min, lấy trung bình tọa độ ra $\mu_k^{(1)}$, tính tổng bình phương tới $\mu_k^{(1)}$ ra WCSS.\\
+  \textbf{D13 (PCA $2\times 2$):} Giải $\det(S-\lambda I)=0\to\lambda_1\ge\lambda_2$; giải $(S-\lambda_1 I)v_1=0$ rồi chia $\|v_1\|_2$; tỷ lệ giữ $=\lambda_1/(\lambda_1+\lambda_2)$.\\
+  \textbf{D14 (E-step GMM 1D):} Tính $w_k=\pi_k\mathcal{N}(x|\mu_k,\sigma_k^2)$ rồi chuẩn hóa $\gamma_k=w_k/\sum_j w_j$.
+}
+
+% ==============================================================================
+% MODULE 6: DANH GIA MO HINH, BIAS-VARIANCE, RECSYS & TRANSFER LEARNING
+% ==============================================================================
+\modhdr{M6. ĐÁNH GIÁ, BIAS--VAR, RECSYS \& TRANSFER (CĐR 4, 6, 8)}
+
+\subhdr{1. Ma trận Nhầm lẫn, Chỉ số, ROC--AUC \& K-Fold CV}
+{\scriptsize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Thực \textbackslash{} Đoán} & \textbf{Dương ($\hat{y}=1$)} & \textbf{Âm ($\hat{y}=0$)} \\
+\midrule
+\textbf{Dương ($y=1$)} & TP (Đúng Dương) & FN (Bỏ sót / Sai Âm) \\
+\textbf{Âm ($y=0$)} & FP (Báo giả / Sai Dương) & TN (Đúng Âm) \\
+\bottomrule
+\end{tabular}}
+\begin{itemize}
+  \item $\text{Acc}=\frac{TP+TN}{N}$, $\text{Prec}=\frac{TP}{TP+FP}$, $\text{Rec (TPR)}=\frac{TP}{TP+FN}$, $\text{F1}=\frac{2\cdot\text{Prec}\cdot\text{Rec}}{\text{Prec}+\text{Rec}}=\frac{2TP}{2TP+FP+FN}$, $\text{FPR}=\frac{FP}{FP+TN}$, $\text{Spec}=\frac{TN}{TN+FP}$.
+  \item \textbf{Đánh đổi $\tau$:} Tăng $\tau\Rightarrow$ tăng Precision (ít FP, lọc Spam), giảm Recall (tăng FN). Chẩn đoán bệnh ưu tiên Recall.
+  \item \textbf{ROC--AUC:} Vẽ TPR theo FPR theo $\tau\in[0,1]$; $\text{AUC}\in[0.5,1]$ độc lập $\tau$. \textbf{Hồi quy:} MAE, $\text{RMSE}=\sqrt{\frac{1}{N}\sum(y_i-\hat{y}_i)^2}$, $R^2=1-\frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2}$. \textbf{$K$-Fold CV:} $\text{CV}_{(K)}=\frac{1}{K}\sum_{k=1}^K \text{Err}_k$.
+\end{itemize}
+
+\subhdr{2. Bias--Variance, Learning Curves \& Chống Quá khớp (CĐR 4)}
+\[
+\mathbb{E}_{\mathcal{D},\epsilon}\big[(y-\hat{f}_{\mathcal{D}}(x))^2\big]=\text{Bias}^2(\hat{f})+\Var(\hat{f})+\sigma_\epsilon^2
+\]
+\begin{itemize}
+  \item \textbf{High Bias (Underfit):} Train \& Val Error đều cao và hội tụ sát nhau $\Rightarrow$ thêm dữ liệu ít hiệu quả; tăng độ phức tạp/đặc trưng, giảm $\lambda$.
+  \item \textbf{High Variance (Overfit):} Train rất thấp, Val cao và còn dốc xuống theo $N$ $\Rightarrow$ thêm dữ liệu hiệu quả. \textbf{5 nguyên nhân \& cách sửa:} (1) Ít mẫu $\to$ Data Augmentation, Transfer; (2) Nhiều biến nhiễu $\to$ Lasso $L_1$, Ridge $L_2$, PCA/SVD; (3) Mạng quá sâu/mô hình phức tạp $\to$ Dropout, BatchNorm, giảm $C/\gamma$ (SVM), CV; (4) Quá nhiều Epoch (Val tăng ngược) $\to$ \textbf{Early Stopping}; (5) Lệch lớp/nhiễu nhãn $\to$ \texttt{class\_weight='balanced'}, chỉnh $\tau$, lọc nhãn.
+\end{itemize}
+
+\subhdr{3. Hệ thống Gợi ý (RecSys) \& Transfer Learning}
+\begin{itemize}
+  \item \textbf{Content-based:} Khớp hồ sơ $u$ với đặc trưng $x_i$ qua $\text{sim}(u,x_i)=\frac{u\cdot x_i}{\|u\|_2\|x_i\|_2}$ (không bị Item Cold-start; ít đa dạng).
+  \item \textbf{Collaborative Filtering (CF):} Quy tâm $\tilde{r}_{ui}=r_{ui}-\bar{r}_u$, $\text{sim}(u,v)=\frac{\sum_{i\in I_{uv}}\tilde{r}_{ui}\tilde{r}_{vi}}{\sqrt{\sum\tilde{r}_{ui}^2}\sqrt{\sum\tilde{r}_{vi}^2}}$, $\hat{r}_{ui}=\bar{r}_u+\frac{\sum_{v\in\mathcal{N}_k}\text{sim}(u,v)\tilde{r}_{vi}}{\sum|\text{sim}(u,v)|}$; hoặc Matrix Factorization $R\approx PQ^\T$ ($\hat{r}_{ui}=\mu+b_u+b_i+p_u^\T q_i$).
+  \item \textbf{Transfer Learning:} Tái sử dụng backbone tiền huấn luyện (ResNet/ViT, BERT). Tập đích rất nhỏ, cùng miền $\Rightarrow$ \textbf{Feature Extraction} (freeze backbone, train head). Đủ lớn/khác miền (X-quang) $\Rightarrow$ \textbf{Fine-tuning} (mở khóa tầng sâu, $\eta\approx 10^{-5}\div 10^{-4}$ tránh \emph{Catastrophic Forgetting}).
+\end{itemize}
+
+\exbox{Dạng BT M6 (D15--D17): Metrics, Bias--Var \& CF}{%
+  \textbf{D15 (Confusion Matrix):} Tính Acc, Prec, Rec, F1, FPR. So $FP$ vs $FN$: $FP>FN \Rightarrow \text{Prec}<\text{Rec}$ (tăng $\tau$ giảm báo giả).\\
+  \textbf{D16 (Bias--Var / Epoch):} So Train với mức chuyên gia (Bias) \& Val--Train (Variance). Trên bảng Epoch, chọn \emph{Early Stopping} ở Epoch có Val Error min.\\
+  \textbf{D17 (User-based CF):} Trên tập item chung, tính Cosine $\text{sim}(U_1,U_k)$, rồi dự đoán $\sum\text{sim}\cdot r_{k,\text{target}}/\sum|\text{sim}|$ (hoặc cộng $\bar{r}_u$ nếu có quy tâm).
+}
+
+\exambox{NHẮC NHANH BẪY THI CỬ THƯỜNG GẶP (CHECKLIST)}{%
+  \textbf{1. Data Leakage:} Chỉ \texttt{fit} StandardScaler / PCA / Imputer trên \textbf{Train}, chỉ \texttt{transform} trên Val/Test; không scale cột bias $x_0=1$ hay dùng $L_1/L_2$ phạt $w_0$.\\
+  \textbf{2. CNN:} \textbf{Max-Pool $=0$ tham số}; tính Params Conv/FC luôn nhớ $+1$ bias; \texttt{same} ($S=1$) $\Rightarrow P=\frac{K-1}{2}$; $RF$ chỉ phụ thuộc $K, S$ (không phụ thuộc $P$).\\
+  \textbf{3. Laplace NB:} Mẫu số cộng $\alpha|V|$ (số từ vựng phân biệt), không phải tổng tần suất từ trong câu test.\\
+  \textbf{4. LDA vs PCA:} LDA có giám sát, giảm tối đa $\min(d, C-1)$ chiều; PCA không giám sát, chiếu theo trị riêng lớn nhất của $\Sigma$ (bảo toàn phương sai).
+}
+
+\end{multicols*}
+\end{document}

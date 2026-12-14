@@ -6,7 +6,8 @@
 window.MLStudioApp = (function () {
   const MODULE_GROUPS = [
     { heading: 'NỀN TẢNG & MÔ HÌNH CỔ ĐIỂN', indices: [0, 1, 2] },
-    { heading: 'HỌC SÂU & CHỦ ĐỀ NÂNG CAO', indices: [3, 4, 5] }
+    { heading: 'HỌC SÂU & CHỦ ĐỀ NÂNG CAO', indices: [3, 4, 5] },
+    { heading: 'LUYỆN TẬP & ĐỀ THI MẪU', indices: [6] }
   ];
 
   let currentModuleIndex = 0;
@@ -86,7 +87,7 @@ window.MLStudioApp = (function () {
         .map((idx) => {
           const mod = modules[idx];
           if (!mod) return '';
-          const haystack = `${mod.title} ${mod.subtitle} ${mod.tags.join(' ')} ${mod.labs.map(l => l.title).join(' ')}`.toLowerCase();
+          const haystack = `${mod.title} ${mod.subtitle} ${mod.tags.join(' ')} ${mod.exercises.map(e => e.title).join(' ')} ${mod.labs.map(l => l.title).join(' ')}`.toLowerCase();
           if (q && !haystack.includes(q)) return '';
 
           matchCount++;
@@ -281,6 +282,11 @@ window.MLStudioApp = (function () {
         </div>
       `;
     } else if (currentSubtab === 'exercises') {
+      const getExSvg = (ex, exIdx, part, html) => (
+        !html.includes('<svg') && window.ExerciseDiagrams
+          ? window.ExerciseDiagrams.get(mod.id, exIdx, part)
+          : ''
+      );
       body.innerHTML = `
         <div class="space-y-5">
           ${mod.exercises.map((ex, exIdx) => `
@@ -289,17 +295,22 @@ window.MLStudioApp = (function () {
                 <h3 class="!mt-0 !mb-0 !pb-0 !border-b-0 text-base font-bold text-slate-900 dark:text-white">
                   ${ex.title}
                 </h3>
-                <span class="px-2 py-0.5 rounded font-mono text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 whitespace-nowrap">
-                  Bài tập mẫu
+                <span class="px-2 py-0.5 rounded font-mono text-[11px] font-medium whitespace-nowrap ${
+                  ex.badge
+                    ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25'
+                    : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                }">
+                  ${ex.badge || 'Bài tập mẫu'}
                 </span>
               </div>
               <div class="text-sm text-slate-700 dark:text-slate-300">
                 ${ex.problemHtml}
+                ${getExSvg(ex, exIdx, 'problem', ex.problemHtml)}
               </div>
               <div class="mt-4 pt-3.5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-2">
                 <button type="button" data-toggle-sol="${exIdx}"
                         class="toggle-sol-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-surface-850 hover:bg-slate-100 dark:hover:bg-surface-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-                  Xem lời giải từng bước
+                  Xem lời giải chi tiết
                 </button>
                 <button type="button" data-verify-ex="${exIdx}"
                         class="verify-ex-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
@@ -307,6 +318,7 @@ window.MLStudioApp = (function () {
                 </button>
               </div>
               <div id="ex-sol-${exIdx}" class="hidden mt-4 p-4 rounded-xl bg-white dark:bg-surface-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm space-y-2">
+                ${getExSvg(ex, exIdx, 'solution', ex.solutionHtml)}
                 ${ex.solutionHtml}
               </div>
             </article>
@@ -413,6 +425,9 @@ window.MLStudioApp = (function () {
     const modules = getModules();
     if (!modules.length) return;
     currentModuleIndex = Math.max(0, Math.min(modules.length - 1, index));
+    if (modules[currentModuleIndex].defaultSubtab) {
+      currentSubtab = modules[currentModuleIndex].defaultSubtab;
+    }
     renderModuleSidebar();
     renderLeftPane();
     renderLabSelectorAndLoadDefault();
@@ -583,7 +598,7 @@ window.MLStudioApp = (function () {
         const solBox = document.getElementById(`ex-sol-${idx}`);
         const willShow = solBox.classList.contains('hidden');
         solBox.classList.toggle('hidden');
-        solBtn.textContent = willShow ? 'Ẩn lời giải chi tiết' : 'Xem lời giải từng bước';
+        solBtn.textContent = willShow ? 'Ẩn lời giải chi tiết' : 'Xem lời giải chi tiết';
         if (willShow) renderMath(solBox);
         return;
       }
